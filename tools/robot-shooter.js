@@ -1,0 +1,34 @@
+// Usage: node tools/robot-shooter.js bolt,mag mid [lesson-id,...]   (needs Playwright; opens game.html next to this folder)
+// Skilled robot shooter: plays every academy lesson with small human errors and reports stars per lesson.
+const {chromium,devices}=require('playwright');
+const WEAP=process.argv[2].split(','),DIFF=process.argv[3]||'mid',ONLY=process.argv[4]||'';
+const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+(async()=>{const b=await chromium.launch();
+await Promise.all(WEAP.map(async w=>{const ctx=await b.newContext({...devices['Pixel 7 landscape']});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message.slice(0,160)));
+ await p.goto(''file://'+require('path').resolve(__dirname,'../game.html')');
+ await p.evaluate(([w,DIFF])=>{const pr={};for(let t=0;t<3;t++)for(let i=0;i<12;i++)pr[`${w}-${t}-${i}`]={s:0,xp:0};for(let t=0;t<2;t++)for(let i=0;i<12;i++)pr[`${w}-${t}-${i}`]={s:1,xp:1};localStorage.setItem('zinad.acad',JSON.stringify(pr));
+  localStorage.setItem('zinad.set',JSON.stringify({autoStart:false,autoNext:false,demo:false,rig:'hand',voice:false,diff:DIFF,cam:false,mount:w==='lever_s',w}))},[w,DIFF]);
+ await p.reload();await p.waitForTimeout(600);
+ const ids=await p.evaluate(w=>window.__zinad.TRACKS[w].flat().map(L=>L.id+'|'+L.t+'|'+L.n+'|'+L.m+'|'+L.st.join('/')),w);const out=[];
+ for(const row of ids){const [id,t,n,m,st]=row.split('|');if(ONLY&&!ONLY.split(',').includes(id))continue;
+  await p.evaluate(id=>{const z=window.__zinad;const pr=JSON.parse(localStorage.getItem('zinad.acad'));pr[id]={s:0,xp:0};localStorage.setItem('zinad.acad',JSON.stringify(pr));z.startLesson(z.TRACKS[id.split('-').slice(0,-2).join('-')].flat().find(L=>L.id===id))},id);
+  await p.waitForTimeout(900);await p.evaluate(()=>{const b=document.querySelector('#brOk');if(document.querySelector('#brief').style.display!=='none')b.click()});
+  const T0=Date.now();let k=0;
+  while(Date.now()-T0<120000){const s=await p.evaluate(()=>{const z=window.__zinad;return{shots:z.shots,done:z.lessonDone,ammo:z.ammo,rel:z.reloading>0,kc:!!z.killcam}});
+   if(s.done||s.shots>=+n)break;if(s.kc){await p.waitForTimeout(200);continue}
+   if(s.ammo<=0){if(!s.rel)await p.keyboard.press('r');await p.waitForTimeout(400);continue}
+   const kk=await p.evaluate(()=>Math.abs(window.__zinad.kick));if(kk>.00003){await p.waitForTimeout(120);continue}
+   const shotgun=w==='semi'||w==='ou';
+   const res=await p.evaluate(async([k,e,shotgun])=>{const z=window.__zinad,fr=()=>new Promise(r=>requestAnimationFrame(r));
+     const pick=()=>{const tg=z.ani.filter(a=>shotgun?(a.o.s==='c'&&a.st==='fly'&&!a.gone&&Math.hypot(a.x-z.cam.x,a.z-z.cam.z)>8):((a.paper||a.o.s==='t'||a.dummy)&&a.st!=='dead'));if(!tg.length)return null;tg.sort((a,b)=>Math.hypot(a.x,a.z)-Math.hypot(b.x,b.z));return tg[k%tg.length]};
+     let a=pick();if(!a)return 0;const aim=()=>{const s=z.solveAim(z.leadPoint(a));z.cam.yaw=s.yaw+e[0];z.cam.pitch=s.pitch+e[1];z.eye={x:e[2],y:e[3]};z.holding=true};
+     aim();for(let i=0;i<(shotgun?4:20);i++){await fr();aim()}await fr();aim();await fr();
+     const b0=z.shots;document.querySelector('#fire').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));z.holding=false;return z.shots>b0?2:1},[k,shotgun?[gauss()*.003,gauss()*.003,0,0]:[gauss()*.00025,gauss()*.00025,gauss()*.06,gauss()*.06],shotgun]);
+   if(!res){await p.waitForTimeout(150);continue}if(res===2)k++;
+   await p.waitForTimeout(Math.max(300,(await p.evaluate(()=>window.__zinad.WP.cyc||.3))*1000))}
+  await p.waitForTimeout(2600);
+  const r=await p.evaluate(id=>({s:(JSON.parse(localStorage.getItem('zinad.acad'))[id]||{}).s||0,toast:document.querySelector('#toast').innerText.replace(/\n/g,' | ').slice(0,110)}),id);
+  out.push(`${id.padEnd(12)} ${'★'.repeat(r.s)}${'☆'.repeat(3-r.s)} ${t} [${m} ${st}] → ${r.toast}`);
+  await p.evaluate(()=>{if(document.querySelector('#menu').style.display!=='none')return;document.querySelector('#bMenu').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))});await p.waitForTimeout(300)}
+ console.log(`\n===== ${w} (${DIFF})\n`+out.join('\n')+(errs.length?'\nERR '+errs.join(' ; '):''));await ctx.close()}));
+await b.close()})();
