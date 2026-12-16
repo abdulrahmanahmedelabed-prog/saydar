@@ -43,6 +43,11 @@ button.on{background:var(--or);color:#1a120b;border-color:var(--or)}
 #menu{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:radial-gradient(circle at 50% 30%,#3a2a1ccc,#120c07f2);overflow:auto;padding:16px}
 #coach{position:fixed;top:92px;left:50%;transform:translateX(-50%);z-index:6;display:none;align-items:center;gap:10px;max-width:min(600px,72vw);background:#1d150ee6;border:1px solid #ff5a1f66;border-radius:14px;padding:7px 14px 7px 10px;font-size:14px;line-height:1.5;pointer-events:none;box-shadow:0 8px 24px #0007}
 @media(max-height:520px){#coach{top:62px;font-size:12.5px;max-width:min(520px,58vw);padding:5px 12px 5px 8px}#coach svg{width:30px;height:30px}}
+#brief{position:fixed;top:50%;left:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);z-index:9;display:none;width:min(560px,92vw);max-height:86vh;overflow:auto;background:#1d150ef2;border:1px solid #ff5a1f;border-radius:18px;padding:14px 18px;box-shadow:0 12px 40px #000a;font-size:15px;line-height:1.65}
+#brief .bh{display:flex;align-items:center;gap:10px}#brief .bh svg{width:44px;height:44px;flex:none}#brief small{color:#ff8a5c;display:block;font-size:12px}#brief b{font:700 22px 'Reem Kufi',sans-serif}
+#brief ul{margin:8px 0 10px;padding-inline-start:20px}#brief li{margin:3px 0}#brief li strong{color:#ffb08a}
+#brOk{width:100%;padding:11px;border:0;border-radius:12px;background:#ff5a1f;color:#231a12;font:700 16px 'IBM Plex Sans Arabic',sans-serif;cursor:pointer}
+@media(max-height:520px){#brief{font-size:13px;padding:8px 14px;line-height:1.45;width:min(640px,94vw);max-height:94vh}#brief .bh svg{width:32px;height:32px}#brief ul{margin:4px 0 6px}#brief b{font-size:18px}#brOk{padding:8px}}
 #coach svg{flex:none;width:38px;height:38px}#coach b{display:block;color:#ff8a5c;font-size:12px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin-top:18px}.tile{min-height:104px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;padding:16px 18px;font-size:19px;text-align:start}.tile small{font-size:13px;font-weight:400;opacity:.85;line-height:1.5}
 .back{margin:14px 0 2px;padding:8px 16px}.back::before{content:"→ "}
@@ -88,6 +93,7 @@ input[type=text],select{min-height:44px;font:16px "IBM Plex Sans Arabic",sans-se
 <div id="tur" aria-label="أبراج المنظار"><div class="tr"><span>الارتفاع</span><button data-t="ed" aria-label="نقرة للأسفل">▼</button><b id="tE"></b><button data-t="eu" aria-label="نقرة للأعلى">▲</button></div>
  <div class="tr" dir="ltr"><button data-t="wl" aria-label="نقرة لليسار">◀</button><b id="tW"></b><button data-t="wr" aria-label="نقرة لليمين">▶</button><span dir="rtl">الريح</span></div>
  <div id="tSol"></div><div class="tr"><button data-t="ap" id="tAp">طبّق الحل</button><button data-t="z">صفّر البرجين</button></div></div>
+<div id="brief" role="dialog" aria-labelledby="brT"><div class="bh"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#3a2c1f"/><circle cx="20" cy="17" r="7" fill="#d9a77a"/><path d="M11 15q9-9 18 0v-2q-9-8-18 0z" fill="#ff5a1f"/><path d="M9 14h22v2H9z" fill="#ff5a1f"/><path d="M7 36q13-14 26 0z" fill="#ff5a1f"/></svg><div><small>المدرّب سالم · قبل المسافة الجديدة</small><b id="brT"></b></div></div><ul id="brL"></ul><button id="brOk">فهمت، ابدأ</button></div>
 <div id="coach" aria-live="polite"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#3a2c1f"/><circle cx="20" cy="17" r="7" fill="#d9a77a"/><path d="M11 15q9-9 18 0v-2q-9-8-18 0z" fill="#ff5a1f"/><path d="M9 14h22v2H9z" fill="#ff5a1f"/><path d="M7 36q13-14 26 0z" fill="#ff5a1f"/></svg><div><b>المدرّب سالم</b><span id="coachTx"></span></div></div>
 
 <div class="ctl" id="cl">
@@ -362,7 +368,7 @@ function hud(){$('#wn').textContent=WP.n;$('#am').innerHTML=Array.from({length:W
 
 /* ---------- SHOOTING ---------- */
 let lastFire=0;
-function fire(){
+function fire(){if($('#brief').style.display!=='none'){briefDone();return}
  if(!running||killcam||lessonDone)return;const now=performance.now();if(now-lastFire<(WP.cyc||.2)*1000)return;lastFire=now;
  if(reloading>0)return;if(ammo<=0){tone(900,800,.05,'square',.15);toast('الذخيرة فارغة','اضغط تلقيم أو R');return}
  ammo--;shots++;shotCtx=coachOn()?coachCtx():null;boom(WP.cls);if(navigator.vibrate)try{navigator.vibrate(WP.rec>.8?60:20)}catch(e){}
@@ -664,7 +670,7 @@ addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag.id)drag=null});
 cv.addEventListener('wheel',e=>{if(scoped){zoom=clamp(zoom*(e.deltaY<0?1.15:1/1.15),WP.zoom[0],WP.zoom[1]);hud()}},{passive:true});
 const keys={};
 addEventListener('keydown',e=>{ac();if(!running){return}const k=e.key.toLowerCase();keys[k]=1;
- if(k==='escape'){openMenu();return}
+ if(k==='escape'){if($('#brief').style.display!=='none'){briefDone();return}openMenu();return}
  if(k==='r')reload();else if(k==='t')dial();else if(k==='b')toggleBino();else if(k==='c')doCall();else if(k==='q')toggleScope();
  else if(k==='shift'){if(breathCD<=0)holding=true}else if(k==='control'){crouch=!crouch;hud()}
  else if(k===' '||k==='enter')fire();
@@ -1063,6 +1069,7 @@ function showCert(wid,ti){const w=WEAPONS.find(x=>x.id===wid),pr=acad(),st=TRACK
  x.font='400 32px "IBM Plex Sans Arabic"';x.fillText(`أتمّ دروس المرحلة بـ ${st} من ${TRACKS[wid][ti].length*3} نجمة · رتبته ${rankOf(wStars(wid,pr))}`,600,580);
  x.fillStyle='#7a6a55';x.font='400 26px "IBM Plex Sans Arabic"';x.fillText(new Date().toLocaleDateString('ar'),600,690);x.fillText('محاكاة تدريبية — لا تغني عن دورات السلامة وتراخيص الصيد',600,730);
  const u=c.toDataURL('image/png');$('#certImg').src=u;$('#certDl').href=u;$('#certDl').download=`zinad-${wid}-${ti+1}.png`;$('#cert').style.display='grid'}
+$('#brOk').onclick=e=>{e.stopPropagation();briefDone()};$('#brief').addEventListener('pointerdown',e=>e.stopPropagation());
 $('#certX').onclick=()=>$('#cert').style.display='none';
 renderLessons();
 function gyroLbl(){const b=$('#bGyro');b.textContent=gyroOn?'إيقاف الحركة':'حركة الجوال';b.classList.toggle('on',gyroOn)}
@@ -1075,6 +1082,23 @@ let coachT=0,coachMsg='',holdUntil=0,shotCtx=null,lastSpeak=0;
 function coachOn(){return !!(M&&M.range&&S.coach!==false&&running)}
 function say(t,force){if(t===coachMsg&&!force)return;coachMsg=t;$('#coachTx').textContent=t;$('#coach').style.display='flex';
  const n=performance.now();if(S.voice&&'speechSynthesis' in window&&(force||n-lastSpeak>2500)){lastSpeak=n;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[«»]/g,''));u.lang='ar-SA';u.rate=1.05;speechSynthesis.speak(u)}catch(e){}}}
+// Before every new distance the coach briefs the shooter: what the bullet will do there and how to correct for it.
+function coachBrief(L){const items=[],d=L.tg&&L.tg[0]&&L.tg[0].d,Z=WP.zero;let head=L.t;
+ if(L.tipF&&d){const tr=TRACKS[L.w][L.tier],pv=L.ix>0?tr[L.ix-1].tg[0].d:0,h=SH(WP),low=(drop(WP,d)+h-d*compAng(WP))*100,cm=Math.abs(low).toFixed(1),sc=SG()==='scope';
+  head=`شاخص على ${d} متر`;
+  items.push(`<strong>المسافة:</strong> ${d}م${pv?` — أبعد بـ ${d-pv}م من الشاخص السابق`:' — أول شاخص، ابدأ بهدوء'}. التصفير على ${Z}م.`);
+  items.push(`<strong>أين تذهب الرصاصة:</strong> ${Math.abs(low)<.6?'تقريبًا في نقطة التصويب نفسها':`${low>0?'تحت':'فوق'} نقطة التصويب بنحو ${cm} سم`} — ${d<Z?`لأن السبطانة تحت ${sc?'المنظار':WP.sight==='iron'?'الشعيرة':'الخرزة'} بـ ${(h*100).toFixed(1)} سم والرصاصة ما زالت تصعد نحو خط التصويب`:d===Z?'هنا يلتقي خط الرصاصة بخط التصويب':'لأن الجاذبية تُسقط الرصاصة بعد مسافة التصفير'}.`);
+  if(Math.abs(low)>=.6){if(sc&&d<Z){const mil=Math.abs(low)/d*10;items.push(`<strong>التصحيح:</strong> لا تغيّر البرج للقريب: صوّب ${low>0?'فوق':'تحت'} المركز بـ ${cm} سم، وهي ${mil.toFixed(1)} ميل على الشبكة${mil>=.8?` — أي ${mil<1.3?'عند النقطة الأولى':`قرب النقطة ${['','الأولى','الثانية','الثالثة','الرابعة','الخامسة'][Math.min(5,Math.round(mil))]||Math.round(mil)}`} ${low>0?'تحت':'فوق'} مركز الشبكة على الهدف`:''}.`)}
+   else if(sc){const n=solveFor(d,0).ec;items.push(`<strong>التصحيح:</strong> ${n?`افتح «البرج» واطلب ${Math.abs(n)} نقرة ${n>0?'للأعلى ▲':'للأسفل ▼'} ثم صوّب على المركز`:'أقل من نقرة'}، أو صوّب ${low>0?'فوق':'تحت'} المركز بـ ${cm} سم.`)}
+   else items.push(`<strong>التصحيح:</strong> ضع قمّة الشعيرة ${low>0?'فوق':'تحت'} مركز الشاخص بـ ${cm} سم، فلا نقرات في الفريضة.`)}
+  else items.push('<strong>التصحيح:</strong> لا شيء — ضع نقطة التصويب في المركز تمامًا.');
+  if(L.wind){const wd=(windCross(0)*(tof(WP,d)-d/(WP.v0+air.dv))+extraDrift(WP,0,d).h)*100;items.push(`<strong>الريح:</strong> ${wind.spd.toFixed(1)} م/ث جانبية تحرف الطلقة نحو ${Math.abs(wd).toFixed(0)} سم ${wd>0?'يمينًا':'يسارًا'}: صوّب ${wd>0?'يسار':'يمين'} المركز بقدرها، وانظر إلى الأعلام قبل كل طلقة.`)}
+  items.push(`<strong>نصيحة:</strong> ${d<=25?'على القرب تكون الأخطاء الأخرى صغيرة، فيظهر أثر ارتفاع ${SG()==='scope'?'المنظار':SG()==='iron'?'الشعيرة':'الخرزة'} وحده بوضوح. تعلّمه هنا.':d<=100?'ثبّت وضعيتك وكرّرها في كل طلقة، واحبس نفسك قبل الضغط.':d<=300?'اصبر حتى يهدأ التصويب، ثم اضغط الزناد برفق دون أن تشدّ البندقية.':'على هذا البعد يكبر كل خطأ صغير: الميلان والظل والنفس والريح. خذ وقتك في كل طلقة.'}${SG()==='scope'?' وتأكّد أن لا ظل أسود في المنظار.':SG()==='iron'?' وتأكّد أن الشعيرة في وسط الفريضة.':''}`)}
+ else items.push(L.tip);
+ items.push(`<strong>المطلوب:</strong> ${L.n} طلقات${L.m==='score'?` — نجمة بـ ${L.st[0]} نقطة، والنجوم الثلاث بـ ${L.st[2]}`:L.m==='hits'?` — نجمة بـ ${L.st[0]} إصابات، والثلاث بـ ${L.st[2]}`:''}.`);
+ $('#brT').textContent=head;$('#brL').innerHTML=items.map(x=>`<li>${x}</li>`).join('');$('#brief').style.display='block';$('#coach').style.display='none';holdUntil=performance.now()+1e9;
+ if(S.voice)say(head+'. '+items.slice(1,3).join(' ').replace(/<[^>]+>/g,''),1);$('#coach').style.display='none'}
+function briefDone(){if($('#brief').style.display==='none')return;$('#brief').style.display='none';holdUntil=0;coachT=0}
 function coachTarget(){const d=aimDir(VY,VP);let best=null;for(const a of ani){if((a.o.s!=='t'&&!a.dummy)||a.st==='dead')continue;const cy0=th(a.x,a.z)+(a.dummy?a.o.hgt*.8:a.y),dx=a.x-cam.x,dy=cy0-cam.y,dz=a.z-cam.z,L=Math.hypot(dx,dy,dz),c=(dx*d.x+dy*d.y+dz*d.z)/L;if(c>Math.cos(4*D2R)&&(!best||c>best.c))best={a,c,L}}return best}
 function coachNums(L){return{dm:drop(WP,L)+SH(WP)-L*compAng(WP),wd:windCross(VY)*(tof(WP,L)-L/(WP.v0+air.dv))+extraDrift(WP,VY,L).h+L*(WP.wcl||0)*(WP.clk||.1)/1000}}
 function coachCtx(){const c={hold:holding,sw:Math.hypot(sway.x,sway.y),cant,ey:Math.hypot(eye.x,eye.y)},t=coachTarget();if(t)Object.assign(c,coachNums(t.L),{lead:!!(t.a.dummy&&t.a.v>0)});return c}
@@ -1126,7 +1150,7 @@ $('#menu').addEventListener('click',()=>setTimeout(updSum,0));
 updSum();
 
 /* ---------- MENU / LOOP ---------- */
-function openMenu(){turOpen=false;$('#tur').style.display='none';$('#bDial').classList.remove('on');if(running)endHunt();running=false;if(document.exitPointerLock)try{document.exitPointerLock()}catch(e){}$('#menu').style.display='grid';renderLic();renderCh();renderLessons();view('vHome')}
+function openMenu(){$('#brief').style.display='none';turOpen=false;$('#tur').style.display='none';$('#bDial').classList.remove('on');if(running)endHunt();running=false;if(document.exitPointerLock)try{document.exitPointerLock()}catch(e){}$('#menu').style.display='grid';renderLic();renderCh();renderLessons();view('vHome')}
 let started=false,autoBoot=false;
 $('#go').onclick=async()=>{
  if(!lessonStarting)curLesson=null;lessonStarting=false;lessonDone=false;
@@ -1145,7 +1169,7 @@ $('#go').onclick=async()=>{
  if(!same)joinParty();
  if(curLesson)toast(`درس: ${curLesson.t}`,coachOn()?`${TIERS[curLesson.tier].n} · ${WP.n} · ${curLesson.n} طلقات`:curLesson.tip);else if(M.range)toast(`ميدان التدريب · ${WP.n}`,WP.cls==='shot'?'الأطباق تنطلق تلقائيًا — أو اضغط «اسحب!»':(SG()==='iron'?'فريضة وشعيرة: ضع الشعيرة في وسط الفريضة، وارفعها فوق الهدف كلما بعُد':'الأعلام البرتقالية تبيّن الريح. صوّب على الصفائح والمجسّمات، واطلب النقرات من «البرج»'));
  else toast(`${MAPS[S.map].n} · ${WP.n}`,`رياح ${wind.spd.toFixed(1)} م/ث — اقترب عكس الريح حتى لا تشمّك الطرائد`);
- if(coachOn()){say(curLesson?curLesson.tip:'أهلًا بك في الميدان. أنا سالم مدرّبك: أوجّهك قبل كل طلقة، وأشرح لك بعدها أين ذهبت ولماذا',1);holdUntil=performance.now()+6500}hud()};
+ if(coachOn()&&curLesson)coachBrief(curLesson);else if(coachOn()){say('أهلًا بك في الميدان. أنا سالم مدرّبك: أوجّهك قبل كل طلقة، وأشرح لك بعدها أين ذهبت ولماذا',1);holdUntil=performance.now()+6500}hud()};
 $('#mX').onclick=()=>$('#go').click();
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#menu').style.display!=='none'&&$('#jr').style.display!=='block'&&started){e.stopImmediatePropagation();$('#go').click()}},true);
 $('#bJr').onclick=()=>{renderJr();renderLB();$('#jr').style.display='block'};$('#jrX').onclick=()=>$('#jr').style.display='none';
