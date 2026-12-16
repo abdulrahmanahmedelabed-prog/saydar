@@ -5,7 +5,7 @@ const WEAP=process.argv[2].split(','),DIFF=process.argv[3]||'mid',ONLY=process.a
 const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
 (async()=>{const b=await chromium.launch();
 await Promise.all(WEAP.map(async w=>{const ctx=await b.newContext({...devices['Pixel 7 landscape']});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message.slice(0,160)));
- await p.goto(''file://'+require('path').resolve(__dirname,'../game.html')');
+ await p.goto('file://'+require('path').resolve(__dirname,'../game.html'));
  await p.evaluate(([w,DIFF])=>{const pr={};for(let t=0;t<3;t++)for(let i=0;i<12;i++)pr[`${w}-${t}-${i}`]={s:0,xp:0};for(let t=0;t<2;t++)for(let i=0;i<12;i++)pr[`${w}-${t}-${i}`]={s:1,xp:1};localStorage.setItem('zinad.acad',JSON.stringify(pr));
   localStorage.setItem('zinad.set',JSON.stringify({autoStart:false,autoNext:false,demo:false,rig:'hand',voice:false,diff:DIFF,cam:false,mount:w==='lever_s',w}))},[w,DIFF]);
  await p.reload();await p.waitForTimeout(600);
