@@ -1093,7 +1093,7 @@ function coachBrief(L){const items=[],d=L.tg&&L.tg[0]&&L.tg[0].d,Z=WP.zero;let h
    else items.push(`<strong>التصحيح:</strong> ضع قمّة الشعيرة ${low>0?'فوق':'تحت'} مركز الشاخص بـ ${cm} سم، فلا نقرات في الفريضة.`)}
   else items.push('<strong>التصحيح:</strong> لا شيء — ضع نقطة التصويب في المركز تمامًا.');
   if(L.wind){const wd=(windCross(0)*(tof(WP,d)-d/(WP.v0+air.dv))+extraDrift(WP,0,d).h)*100;items.push(`<strong>الريح:</strong> ${wind.spd.toFixed(1)} م/ث جانبية تحرف الطلقة نحو ${Math.abs(wd).toFixed(0)} سم ${wd>0?'يمينًا':'يسارًا'}: صوّب ${wd>0?'يسار':'يمين'} المركز بقدرها، وانظر إلى الأعلام قبل كل طلقة.`)}
-  items.push(`<strong>نصيحة:</strong> ${d<=25?'على القرب تكون الأخطاء الأخرى صغيرة، فيظهر أثر ارتفاع ${SG()==='scope'?'المنظار':SG()==='iron'?'الشعيرة':'الخرزة'} وحده بوضوح. تعلّمه هنا.':d<=100?'ثبّت وضعيتك وكرّرها في كل طلقة، واحبس نفسك قبل الضغط.':d<=300?'اصبر حتى يهدأ التصويب، ثم اضغط الزناد برفق دون أن تشدّ البندقية.':'على هذا البعد يكبر كل خطأ صغير: الميلان والظل والنفس والريح. خذ وقتك في كل طلقة.'}${SG()==='scope'?' وتأكّد أن لا ظل أسود في المنظار.':SG()==='iron'?' وتأكّد أن الشعيرة في وسط الفريضة.':''}`)}
+  items.push(`<strong>نصيحة:</strong> ${d<=25?`على القرب تكون الأخطاء الأخرى صغيرة، فيظهر أثر ارتفاع ${SG()==='scope'?'المنظار':SG()==='iron'?'الشعيرة':'الخرزة'} وحده بوضوح. تعلّمه هنا.`:d<=100?'ثبّت وضعيتك وكرّرها في كل طلقة، واحبس نفسك قبل الضغط.':d<=300?'اصبر حتى يهدأ التصويب، ثم اضغط الزناد برفق دون أن تشدّ البندقية.':'على هذا البعد يكبر كل خطأ صغير: الميلان والظل والنفس والريح. خذ وقتك في كل طلقة.'}${SG()==='scope'?' وتأكّد أن لا ظل أسود في المنظار.':SG()==='iron'?' وتأكّد أن الشعيرة في وسط الفريضة.':''}`)}
  else items.push(L.tip);
  items.push(`<strong>المطلوب:</strong> ${L.n} طلقات${L.m==='score'?` — نجمة بـ ${L.st[0]} نقطة، والنجوم الثلاث بـ ${L.st[2]}`:L.m==='hits'?` — نجمة بـ ${L.st[0]} إصابات، والثلاث بـ ${L.st[2]}`:''}.`);
  $('#brT').textContent=head;$('#brL').innerHTML=items.map(x=>`<li>${x}</li>`).join('');$('#brief').style.display='block';$('#coach').style.display='none';holdUntil=performance.now()+1e9;
@@ -1153,6 +1153,7 @@ updSum();
 function openMenu(){$('#brief').style.display='none';turOpen=false;$('#tur').style.display='none';$('#bDial').classList.remove('on');if(running)endHunt();running=false;if(document.exitPointerLock)try{document.exitPointerLock()}catch(e){}$('#menu').style.display='grid';renderLic();renderCh();renderLessons();view('vHome')}
 let started=false,autoBoot=false;
 $('#go').onclick=async()=>{
+ $('#brief').style.display='none';holdUntil=0;
  if(!lessonStarting)curLesson=null;lessonStarting=false;lessonDone=false;
  S.trig=[...document.querySelectorAll('#trigSel input:checked')].map(i=>i.value);S.bism=$('#oBism').checked;S.cam=$('#oCam').checked;S.real=$('#oReal').checked;S.aid=$('#oAid').checked;S.coach=$('#oCoach').checked;S.voice=$('#oVoice').checked;S.snd=$('#oSnd').checked;S.sens=+$('#oSens').value;S.lat=+$('#oLat').value;S.nick=($('#oNick').value||'').trim().slice(0,20)||'صياد';S.party=($('#oParty').value||'').trim().toLowerCase().replace(/[^a-z0-9_.-]/g,'').slice(0,20);S.month=+$('#oMonth').value;store.set('set',S);
  ac();const same=started&&M===MAPS[S.map]&&WP&&WP.id===S.w&&!S.forceNew;S.forceNew=false;if(!same)gen();else{WP=WEAPONS.find(w=>w.id===S.w)}
