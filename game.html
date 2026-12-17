@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Saydar (صَيْدَر) · Copyright (C) 2026 Saydar contributors · SPDX-License-Identifier: AGPL-3.0-or-later · Source: https://github.com/abdulrahmanahmedelabed-prog/zinad -->
+<!-- Saydar (صَيْدَر) · Copyright (C) 2026 Saydar contributors · SPDX-License-Identifier: AGPL-3.0-or-later · Source: https://github.com/abdulrahmanahmedelabed-prog/saydar -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -114,7 +114,7 @@ input[type=text],select{min-height:44px;font:16px "IBM Plex Sans Arabic",sans-se
 <div id="menu"><div class="card">
   <button id="mX" aria-label="إغلاق القائمة والعودة للصيد" title="العودة للصيد (Esc)">✕</button>
   <h1>صَيْدَر <span>·</span> ساحة الصيد</h1>
-  <p class="note" style="margin:6px 0 0">طرائد حلال فقط · مقذوفات واقعية · رياح ورائحة · منظار حقيقي. <a href="index.html">صفحة البرنامج</a> · <a href="https://github.com/abdulrahmanahmedelabed-prog/zinad" target="_blank" rel="noopener">مفتوح المصدر (AGPL-3.0)</a></p>
+  <p class="note" style="margin:6px 0 0">طرائد حلال فقط · مقذوفات واقعية · رياح ورائحة · منظار حقيقي. <a href="index.html">صفحة البرنامج</a> · <a href="https://github.com/abdulrahmanahmedelabed-prog/saydar" target="_blank" rel="noopener">مفتوح المصدر (AGPL-3.0)</a></p>
   <div class="view" id="vHome">
    <div class="tiles">
     <button class="tile on" id="tHunt"><b>الصيد الحر</b><small id="sumL"></small></button>
@@ -777,7 +777,7 @@ async function startGyro(){alignTo=cam.yaw;
  if(await probe('deviceorientation',e=>e.alpha!=null&&e.beta!=null)){addEventListener('deviceorientation',onOri);useSensor('gyro');return}
  if(await probe('deviceorientationabsolute',e=>e.alpha!=null)){addEventListener('deviceorientationabsolute',onOri);useSensor('compass');return}
  if(await probe('devicemotion',e=>e.accelerationIncludingGravity&&e.accelerationIncludingGravity.z!=null)){addEventListener('devicemotion',onGrav);useSensor(await startFlow()?'cam':'accel');return}
- gyroOn=false;sensor='none';toast('لا تصل حركة الجوال',inFrame?'أنت داخل إطار Claude وهو يحجب الحساسات — افتح الرابط المستقل للبرنامج على الجوال':'التصويب باللمس أو يد التحكم — جهازك لا يرسل بيانات الحركة لهذا المتصفح')}
+ gyroOn=false;sensor='none';toast('لا تصل حركة الجوال',inFrame?'هذه النافذة تحجب الحساسات — افتح رابط البرنامج مباشرة على الجوال':'التصويب باللمس أو يد التحكم — جهازك لا يرسل بيانات الحركة لهذا المتصفح')}
 // Accelerometer: gravity gives absolute pitch and cant. iOS reports the opposite sign to Android.
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function onGrav(e){if(!gyroOn)return;const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;const sg=IOS?-1:1,x=a.x*sg,y=a.y*sg,z=a.z*sg;
@@ -910,7 +910,7 @@ async function renderLB(){const e=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.char
  if(DB){$('#lbSrc').textContent='لوحة مشتركة بين كل من يفتح هذه النسخة من البرنامج.';T.textContent='جارٍ التحميل…';
   try{const q=await DB.collection('scores').limit(200).get();const rows=q.docs.map(d=>d.data()).sort((a,b)=>(b.best||0)-(a.best||0)).slice(0,20);
    T.innerHTML=rows.length?table(rows,[['#',(r,i)=>i+1],['الصياد',r=>r.nick||'صياد'],['أفضل جولة',r=>r.best||0],['أبعد صيد',r=>(r.longest||0)+'م'],['تحدي '+CH.id,r=>r.week===CH.id&&r.chT?`${Math.floor(r.chT/60)}:${String(r.chT%60).padStart(2,'0')}`:'—']]):'<p class="note">لا نتائج بعد. كن أول من يسجّل.</p>';return}catch(err){}}
- $('#lbSrc').textContent='لوحة هذا الجهاز. اللوحة المشتركة تعمل في نسخة Claude، أو بعد ربط البرنامج بخادم.';const lb=store.get('lb',[]);
+ $('#lbSrc').textContent='لوحة هذا الجهاز.';const lb=store.get('lb',[]);
  T.innerHTML=lb.length?table(lb,[['#',(r,i)=>i+1],['الصياد',r=>r.n],['النقاط',r=>r.s],['أبعد صيد',r=>r.r+'م'],['التاريخ',r=>r.d]]):'<p class="note">لا نتائج بعد.</p>'}
 async function initOnline(){if(!(window.claude&&claude.use))return;try{[DB,USR,RM]=await Promise.all([claude.use('db'),claude.use('user'),claude.use('room')])}catch(e){}
  onlineOK=!!RM;renderMode()}
@@ -919,7 +919,7 @@ async function joinParty(){peerList=[];if(PR){try{await PR.leave()}catch(e){}PR=
    for(const u of (Array.isArray(v.k)?v.k:[]))for(const a of ani)if(a.uid===u&&a.st!=='dead'){a.st='dead';a.v=0}
    return{n:String(v.n||'صياد').slice(0,20),x:+v.x||0,z:+v.z||0,s:+v.s||0,ph:0}})});toast(`انضممت إلى مجموعة ${S.party}`,'العالم نفسه عند كل أفراد المجموعة')}catch(e){toast('تعذّر الانضمام إلى المجموعة','تابع الصيد منفردًا')}}
 const MODES={solo:{n:'فردي',d:'أنت والطبيعة'},party:{n:'صيد جماعي بالطرد',d:'3 رفاق يطردون الطرائد نحوك'},online:{n:'مجموعة مباشرة',d:'صيادون حقيقيون برمز مشترك'}};
-function renderMode(){S.mode=S.mode||'solo';$('#modeSel').innerHTML=Object.entries(MODES).map(([k,o])=>`<button class="opt${S.mode===k?' on':''}" data-k="${k}" ${k==='online'&&!onlineOK?'disabled':''}>${o.n}<small>${k==='online'&&!onlineOK?'متاحة في نسخة Claude المشتركة، أو بعد ربط خادم':o.d}</small></button>`).join('');
+function renderMode(){S.mode=S.mode||'solo';$('#modeSel').innerHTML=Object.entries(MODES).map(([k,o])=>`<button class="opt${S.mode===k?' on':''}" data-k="${k}" ${k==='online'&&!onlineOK?'disabled':''}>${o.n}<small>${k==='online'&&!onlineOK?'قريبًا':o.d}</small></button>`).join('');
  $('#partyRow').style.display=S.mode==='online'?'':'none';$('#onSt').textContent=onlineOK?'يرى أفراد المجموعة بعضهم ونتائجهم مباشرة':''}
 $('#modeSel').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;S.mode=b.dataset.k;S.forceNew=true;renderMode()};
 opts($('#dogSel'),DOGS,'dog',o=>o.d);$('#dogSel').addEventListener('click',()=>{S.forceNew=true});
@@ -1088,7 +1088,7 @@ function showCert(wid,ti){const w=WEAPONS.find(x=>x.id===wid),pr=acad(),st=TRACK
  x.font='700 56px "IBM Plex Sans Arabic"';x.fillText(S.nick||'الرامي',600,510);
  x.font='400 32px "IBM Plex Sans Arabic"';x.fillText(`أتمّ دروس المرحلة بـ ${st} من ${TRACKS[wid][ti].length*3} نجمة · رتبته ${rankOf(wStars(wid,pr))}`,600,580);
  x.fillStyle='#7a6a55';x.font='400 26px "IBM Plex Sans Arabic"';x.fillText(new Date().toLocaleDateString('ar'),600,690);x.fillText('محاكاة تدريبية — لا تغني عن دورات السلامة وتراخيص الصيد',600,730);
- const u=c.toDataURL('image/png');$('#certImg').src=u;$('#certDl').href=u;$('#certDl').download=`zinad-${wid}-${ti+1}.png`;$('#cert').style.display='grid'}
+ const u=c.toDataURL('image/png');$('#certImg').src=u;$('#certDl').href=u;$('#certDl').download=`saydar-${wid}-${ti+1}.png`;$('#cert').style.display='grid'}
 $('#brRe').onclick=e=>{e.stopPropagation();const L=curLesson;$('#brief').style.display='none';if(L&&running)runDemo(L)};
 $('#demoSkip').onclick=e=>{e.stopPropagation();if(demo)demo.stop=1;const L=demo&&demo.L;if(L)demoEnd(L)};$('#demoBar').addEventListener('pointerdown',e=>e.stopPropagation());
 $('#brOk').onclick=e=>{e.stopPropagation();briefDone()};$('#brief').addEventListener('pointerdown',e=>e.stopPropagation());

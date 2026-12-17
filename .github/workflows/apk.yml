@@ -67,17 +67,17 @@ jobs:
           if [ -n "$KS" ]; then
             echo "$KS" | base64 -d > ks.jks
             $BT/zipalign -f 4 $OUT/release/app-release-unsigned.apk aligned.apk
-            $BT/apksigner sign --ks ks.jks --ks-pass env:KS_PASS --ks-key-alias zinad --out zinad.apk aligned.apk
+            $BT/apksigner sign --ks ks.jks --ks-pass env:KS_PASS --ks-key-alias zinad --out saydar.apk aligned.apk
             rm ks.jks
           else
-            cp $OUT/debug/app-debug.apk zinad.apk
+            cp $OUT/debug/app-debug.apk saydar.apk
           fi
-          $BT/apksigner verify --print-certs zinad.apk | head -3
+          $BT/apksigner verify --print-certs saydar.apk | head -3
       - uses: actions/upload-artifact@v4
-        with: { name: zinad-apk, path: zinad.apk }
+        with: { name: saydar-apk, path: saydar.apk }
       - name: Publish release
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           gh release delete apk-latest --yes --cleanup-tag || true
-          gh release create apk-latest zinad.apk --title "صَيْدَر — أندرويد APK" --latest \
-            --notes "نسخة أندرويد من صَيْدَر (تعمل دون إنترنت). نزّل zinad.apk وثبّته بعد السماح بالتثبيت من مصادر غير معروفة. البناء من الالتزام ${GITHUB_SHA::7}. الرخصة: AGPL-3.0-or-later."
+          gh release create apk-latest saydar.apk --title "صَيْدَر — أندرويد APK" --latest \
+            --notes "نسخة أندرويد من صَيْدَر (تعمل دون إنترنت). نزّل saydar.apk وثبّته بعد السماح بالتثبيت من مصادر غير معروفة. البناء من الالتزام ${GITHUB_SHA::7}. الرخصة: AGPL-3.0-or-later."
