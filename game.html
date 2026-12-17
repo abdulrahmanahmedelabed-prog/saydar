@@ -106,7 +106,7 @@ input[type=text],select{min-height:44px;font:16px "IBM Plex Sans Arabic",sans-se
   <button id="bBreath" class="tch">حبس النفس</button>
   <button id="bBino">ثنائي</button><button id="bCall">نداء</button>
   <button id="bDial">البرج</button><button id="bRel">تلقيم</button><button id="bCrouch">انحناء</button>
-  <button id="bGyro" style="display:none">حركة الجوال</button><button id="bCal" style="display:none">معايرة</button>
+  <button id="bGyro" style="display:none">حركة الجوال</button><button id="bCal" style="display:none">توسيط الميدان</button>
   <button id="bMenu">☰</button>
 </div>
 <div class="ctl" id="cr"><button id="fire">زناد</button><div id="stick"><i></i></div></div>
@@ -193,8 +193,8 @@ const WEAPONS=[
  {id:'lever',n:'رافعة ‎.30-30',d:'غابات ومسافات قصيرة',cls:'rifle',v0:720,k:.0012,zero:100,mag:6,rel:1.2,zoom:[1,1],rec:.9,maxR:200,cyc:.7,sg:1.3,tw:1,sight:'iron'},
  {id:'lever_s',n:'رافعة ‎.30-30 + منظار',d:'تمرين مستقل: منظار مركّب على الرافعة',cls:'rifle',v0:720,k:.0012,zero:100,mag:6,rel:1.2,zoom:[1,4],rec:.9,maxR:200,cyc:.7,sg:1.3,tw:1,mount:1},
  {id:'pcp',n:'هوائية PCP ‎.22',d:'أرانب وطيور صغيرة حتى 55م',cls:'air',v0:280,k:.002,zero:35,mag:10,rel:1.4,zoom:[4,16],rec:.15,maxR:55,cyc:.5},
- {id:'semi',n:'شوزن نصف آلي 12',d:'طيور طائرة — 4 طلقات',cls:'shot',v0:400,k:.006,zero:30,mag:4,rel:2.4,zoom:[1,1],rec:1.2,pel:14,sight:'bead',spr:.024,maxR:45,cyc:.2},
- {id:'ou',n:'شوزن فوق-تحت 12',d:'خنق أضيق — طلقتان',cls:'shot',v0:410,k:.006,zero:35,mag:2,rel:1.7,zoom:[1,1],rec:1.1,pel:12,sight:'bead',spr:.016,maxR:50,cyc:.15},
+ {id:'semi',n:'شوزن نصف آلي 12',d:'طيور طائرة — 4 طلقات',cls:'shot',v0:400,k:.006,zero:30,mag:4,rel:2.4,zoom:[1,1],rec:1.2,pel:14,pelN:350,pat:.0088,sight:'bead',spr:.024,maxR:45,cyc:.2},
+ {id:'ou',n:'شوزن فوق-تحت 12',d:'خنق أضيق — طلقتان',cls:'shot',v0:410,k:.006,zero:35,mag:2,rel:1.7,zoom:[1,1],rec:1.1,pel:12,pelN:350,pat:.0068,sight:'bead',spr:.016,maxR:50,cyc:.15},
  {id:'lapua',n:'ماغنوم ‎.338 لابوا',d:'للطرائد الكبيرة على مسافات بعيدة حتى 600م — وتدريب على الصفائح حتى 1500م',cls:'rifle',v0:905,k:.00045,zero:200,mag:5,rel:2.2,zoom:[5,25],rec:1.7,maxR:600,cyc:1.4,bdc:1,sg:1.9,tw:1},
  {id:'svd',n:'نصف آلي ‎7.62×54R (نمط SVD)',d:'صحراوية للطرائد السريعة والبعيدة — شبكة حتى 1000م',cls:'rifle',v0:830,k:.0008,zero:100,mag:10,rel:2,zoom:[4,12],rec:1.1,maxR:600,cyc:.25,bdc:1,sg:1.5,tw:1}
 ];
@@ -336,11 +336,12 @@ function impactAt(w,yaw,pitch,r){const d=aimDir(yaw,pitch),t=tof(w,r),comp=compA
  // the sight's zero angle tilts with the line of sight, gravity always pulls straight down: uphill and downhill shots land high (rifleman's rule)
  return{x:cam.x+d.x*r+Math.cos(yaw)*dr+Ux*up,y:cam.y+d.y*r+yo+ev,z:cam.z+d.z*r-Math.sin(yaw)*dr+Uz*up,t}}
 function headPos(a){const o=a.o,L=o.len,legH=o.hgt*.55,bR=o.hgt*.22;return a.st==='graze'?{x:L*.62,y:legH*.35}:{x:L*.6,y:o.hgt*1.12+bR*.2}}
-function hitTest(a,yaw,pitch,w){
+const fallG=a=>a.o.s==='c'&&!a.roll?3.25:0;// clays: g=6.5 m/s² (same as updTarget) → ½gt²
+function hitTest(a,yaw,pitch,w,any){
  const d=aimDir(yaw,pitch);let t=0,C,r=0;
- for(let i=0;i<3;i++){{const cx=a.x+Math.sin(a.h)*a.v*t,cz=a.z+Math.cos(a.h)*a.v*t;C={x:cx,y:th(cx,cz)+a.y+a.vy*t,z:cz}}r=(C.x-cam.x)*d.x+(C.y+.5-cam.y)*d.y+(C.z-cam.z)*d.z;if(r<1)return null;t=tof(w,r)}
+ for(let i=0;i<4;i++){{const cx=a.x+Math.sin(a.h)*a.v*t,cz=a.z+Math.cos(a.h)*a.v*t;C={x:cx,y:th(cx,cz)+a.y+a.vy*t-fallG(a)*t*t,z:cz}}r=(C.x-cam.x)*d.x+(C.y+(a.o.s==='t'||a.o.s==='c'?0:.5)-cam.y)*d.y+(C.z-cam.z)*d.z;if(r<1)return null;t=tof(w,r)}
  const P=impactAt(w,yaw,pitch,r),o=a.o,sc=a.sc;
- if(o.s==='t'||o.s==='c'){const Rx=Math.cos(yaw),Rz=-Math.sin(yaw),lx=(P.x-C.x)*Rx+(P.z-C.z)*Rz,ly=P.y-C.y,R=o.s==='t'?a.R:.12,dd=Math.hypot(lx,ly);if(a.paper)return Math.max(Math.abs(lx),Math.abs(ly))<R*1.15?{r,zone:dd<R*.2?'vital':'body',P,off:{x:lx,y:ly}}:null;return dd<R?{r,zone:dd<R*.35?'vital':'body',P,off:{x:lx,y:ly}}:null}
+ if(o.s==='t'||o.s==='c'){const Rx=Math.cos(yaw),Rz=-Math.sin(yaw),lx=(P.x-C.x)*Rx+(P.z-C.z)*Rz,ly=P.y-C.y,R=o.s==='t'?a.R:.12,dd=Math.hypot(lx,ly);if(any)return{r,P,off:{x:lx,y:ly},dd};if(a.paper)return Math.max(Math.abs(lx),Math.abs(ly))<R*1.15?{r,zone:dd<R*.2?'vital':'body',P,off:{x:lx,y:ly}}:null;return dd<R?{r,zone:dd<R*.35?'vital':'body',P,off:{x:lx,y:ly}}:null}
  if(o.s==='b'){const cy0=C.y+(a.st==='fly'?0:o.len*.35*sc),dd=Math.hypot(P.x-C.x,P.y-cy0,P.z-C.z),R0=o.len*.5*sc;return dd<R0?{r,zone:dd<R0*.5?'vital':'body',P}:null}
  const Rx=Math.cos(yaw),Rz=-Math.sin(yaw),fR=Math.sin(a.h)*Rx+Math.cos(a.h)*Rz,fxE=Math.max(.3,Math.abs(fR))*(fR<0?-1:1);
  const lx=((P.x-C.x)*Rx+(P.z-C.z)*Rz)/fxE/sc,ly=(P.y-C.y)/sc;
@@ -384,10 +385,16 @@ function fire(){if(demo&&!demo.firing)return;if($('#brief').style.display!=='non
  if(scoped&&SG()!=='bead'){const t=rangeUnder(),pf=SG()==='iron'?.005:clamp(Math.abs((t?t.d:300)-100)/300,.15,1)*.0015;yaw-=eye.x*pf;pitch-=eye.y*pf}let firstMissR=null;
  for(let i=0;i<n;i++){const sp=WP.spr||0,ang=Math.random()*6.28,rr=sp*Math.sqrt(Math.random()),py=yaw+Math.cos(ang)*rr,pp=pitch+Math.sin(ang)*rr;
   let gR=1e9,gP=null;for(let r=4;r<1300;r+=r<100?2:5){const P=impactAt(WP,py,pp,r);if(P.y<=th(P.x,P.z)){gR=r;gP=P;break}}
-  let best=null;for(const a of ani){if(a.st==='dead'||a.gone)continue;const h=hitTest(a,py,pp,WP);if(h&&h.r<gR+1&&(!best||h.r<best.h.r))best={a,h}}
+  let best=null;for(const a of ani){if(a.st==='dead'||a.gone||(n>1&&a.o.s==='c'))continue;const h=hitTest(a,py,pp,WP);if(h&&h.r<gR+1&&(!best||h.r<best.h.r))best={a,h}}
   if(i===0&&friendlyHit(py,pp,Math.min(gR,best?best.h.r:1e9)))continue;
   if(best){const e=res.get(best.a)||{n:0,zone:'body',r:best.h.r,P:best.h.P,off:best.h.off};e.n++;if(best.h.zone==='vital'||(best.h.zone==='head'&&e.zone!=='vital'))e.zone=best.h.zone;res.set(best.a,e)}
   else if(i===0&&gP){fx.push({t:'dust',x:gP.x,y:th(gP.x,gP.z),z:gP.z,life:1.2});firstMissR=gR}}
+ // Clay vs shot pattern: a 12-gauge load of #7½ carries ~350 pellets in a roughly Gaussian cone. Pattern spread from the
+ // standard choke test (share of pellets inside a 76 cm circle at 36.6 m): improved cylinder 50% → σ≈8.8 mrad, modified/full 60–70% → σ≈6.5–7.5 mrad.
+ // Expected pellets on the clay (r≈5.4 cm) λ = N·exp(-θ²/2σ²)/(2πσ²)·π(0.054/r)²; it breaks with two or more pellets, and pellets lose breaking energy past ~1.1× the gun's range.
+ if(n>1)for(const a of ani){if(a.o.s!=='c'||a.gone||a.st==='dead'||res.has(a))continue;const h=hitTest(a,yaw,pitch,WP,1);if(!h)continue;
+  const sg=WP.pat||.008,th2=(h.dd/h.r)**2,lam=(WP.pelN||350)*Math.exp(-th2/(2*sg*sg))/(2*Math.PI*sg*sg)*Math.PI*(.054/h.r)**2*(h.r>WP.maxR*1.1?0:1);
+  if(Math.random()<1-Math.exp(-lam)*(1+lam))res.set(a,{n:Math.max(2,Math.round(lam)),zone:'body',r:h.r,P:h.P,off:h.off})}
  kick+=WP.rec*(scoped?.05:.03);if(scoped){eye.y-=.22*(WP.rec||1);eye.x+=rnd(-.12,.12)}
  // noise: everything within range reacts
  const loud=WP.cls==='air'?70:600;
@@ -754,13 +761,14 @@ function onOri(e){if(e.alpha==null||!gyroOn)return;const x=e.beta*D2R,y=e.alpha*
  {const v=[1,0,0],jx=qw*v[0]+qy*v[2]-qz*v[1],jy=qw*v[1]+qz*v[0]-qx*v[2],jz=qw*v[2]+qx*v[1]-qy*v[0],jw=-qx*v[0]-qy*v[1]-qz*v[2],ry=jy*qw+jw*-qy+jz*-qx-jx*-qz;cant+=(Math.asin(clamp(-ry,-1,1))-cant)*.3}
  if(sYaw===null){sYaw=rawYaw;sPitch=rawPitch}if(alignTo!==null){yaw0=sYaw-alignTo;alignTo=null}const k=(scoped?.18:.35)*(sensor==='compass'?.4:1);let d=rawYaw-sYaw;d=Math.atan2(Math.sin(d),Math.cos(d));sYaw+=d*k;sPitch+=(rawPitch-sPitch)*k;
  cam.yaw=sYaw-yaw0;cam.pitch=clamp(sPitch,-1.3,1.3)}
-function calibrate(){if(sensor==='gyro'||sensor==='compass')yaw0=sYaw||0;else pitch0=gP;toast('تمت المعايرة',sensor==='gyro'||sensor==='compass'?'اتجاهك الحالي صار مركز الساحة':'زاوية تركيب الجوال صارت الأفق')}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&gyroOn)alignTo=cam.yaw});
+function calibrate(){if(sensor==='gyro'||sensor==='compass')yaw0=sYaw||0;else pitch0=gP;toast('تم توسيط الميدان',sensor==='gyro'||sensor==='compass'?'الشاخص صار أمامك في اتجاه الجوال الحالي':'زاوية تركيب الجوال صارت الأفق')}
 /* Sensor fallback chain: 1 gyroscope-fused orientation, 2 magnetometer compass + accelerometer,
    3 accelerometer (pitch + cant from gravity) + rear-camera optical flow for left/right, 4 accelerometer + touch. */
 let sensor='none',gP=0,pitch0=0;
 const SENS_N={gyro:'الجيروسكوب',compass:'البوصلة المغناطيسية + مقياس التسارع',cam:'مقياس التسارع + تتبع الكاميرا',accel:'مقياس التسارع + السحب للالتفات'};
 function probe(ev,ok){return new Promise(res=>{let done=false;const h=e=>{if(!done&&ok(e)){done=true;removeEventListener(ev,h);res(true)}};addEventListener(ev,h);setTimeout(()=>{if(!done){removeEventListener(ev,h);res(false)}},1300)})}
-function useSensor(m){sensor=m;gyroOn=true;$('#bCal').style.display='';toast(`التصويب بـ${SENS_N[m]}`,m==='gyro'?'':'لا يوجد جيروسكوب — استُخدم الحساس البديل. اضغط «معايرة» وأنت مصوّب على هدف ثابت')}
+function useSensor(m){sensor=m;gyroOn=true;$('#bCal').style.display='';toast(`التصويب بـ${SENS_N[m]}`,m==='gyro'?'الميدان يظهر أمامك في الاتجاه الذي تحمل فيه الجوال. إن انحرف فاضغط «توسيط الميدان»':'لا يوجد جيروسكوب — استُخدم الحساس البديل. اضغط «توسيط الميدان» وأنت مصوّب على هدف ثابت')}
 async function startGyro(){alignTo=cam.yaw;
  // iOS: both permission prompts must be requested inside the same tap, before any other await
  const rq=[window.DeviceOrientationEvent,window.DeviceMotionEvent].filter(E=>E&&E.requestPermission).map(E=>E.requestPermission().catch(()=>'denied'));
@@ -926,8 +934,9 @@ const TIERS=[{n:'التأسيس',d:'شواخص من القريب إلى البع
 const RANKS=[[0,'رامٍ مبتدئ'],[6,'رامٍ'],[15,'رامٍ ماهر'],[25,'قنّاص'],[33,'خبير']];
 const rankOf=st=>RANKS.filter(r=>st>=r[0]).pop()[1];
 // Stage one: paper targets only, starting at 10 m and stepping out to the weapon's distance limit (600 m for the rifles).
+// Pass marks are calibrated with tools/robot-shooter.js: a skilled shooter with small human errors always earns three stars.
 function ladder(w){const Z=w.zero,D=w.cls==='air'?[10,15,20,25,30,40,50,60]:w.id==='lever'?[10,25,50,75,100,150,200]:w.id==='lever_s'?[10,25,50,100,150,200,250,300]:[10,25,50,100,200,300,400,500,600],n=D.length;
- return D.map((d,i)=>{const f=i/(n-1);return{t:`شاخص ${d}م`,tg:[{k:'paper',d}],n:5,m:'score',st:[30-12*f,38-10*f,45-8*f].map(v=>Math.round(v*(w.sight==='iron'?.8:1))),wind:d<=Z?0:d<=w.maxR*.6?1:2,
+ return D.map((d,i)=>{const f=i/(n-1);return{t:`شاخص ${d}م`,tg:[{k:'paper',d}],n:5,m:'score',st:w.sight==='iron'?[15,21,27]:[18,24,30],wind:d<=Z?0:d<=w.maxR*.6?1:2,
   tipF(){const h=SH(w),low=(drop(w,d,1)+h-d*(drop(w,Z,1)+h)/Z)*100,sg=w.sight==='iron'?'الشعيرة':w.sight==='bead'?'الخرزة':'المنظار',lc=Math.abs(low).toFixed(1);
    if(d<Z)return `الشاخص على ${d}م، أقرب من مسافة التصفير (${Z}م). السبطانة تحت ${sg} بـ ${(h*100).toFixed(1)} سم، فالرصاصة هنا ما زالت تصعد نحو خط التصويب وتصيب ${low>.5?`تحت نقطة التصويب بنحو ${lc} سم: صوّب أعلى من المركز بقدرها`:low<-.5?`فوق نقطة التصويب بنحو ${lc} سم: صوّب أسفل المركز بقدرها`:'قريبًا جدًا من نقطة التصويب'}. احبس نفسك واضغط الزناد برفق.`;
    if(d===Z)return `مسافة التصفير ${Z}م: هنا تلتقي الرصاصة بخط التصويب، فضع النقطة الحمراء في المركز. احبس نفسك واضغط الزناد برفق. كل حلقة نقطة، والمركز 10.`;
@@ -950,11 +959,11 @@ function trackFor(w){
   far=w.id==='lapua'?1500:Math.min(1000,r(X*1.3));
  return[ladder(w),
   [{t:'قراءة الريح',tg:[{k:'steel',d:r(X*.6)}],n:6,m:'hits',st:[2,4,5],wind:5,gust:1,tip:'الأعلام البرتقالية تميل مع الريح. صوّب عكسها بقدر الانجراف الذي يقوله المدرّب، وأطلق حين تهدأ الأعلام.'},
-   {t:'ثلاث مسافات',tg:[{k:'steel',d:r(X*.35)},{k:'steel',d:r(X*.65)},{k:'steel',d:r(X*.9)}],n:6,m:'hits',st:[3,4,6],wind:2,tip:'لكل صفيحة مسافة. قِس، واطلب النقرات من «البرج»، ثم أطلق. كرّر ذلك عند كل انتقال.'},
+   {t:'ثلاث مسافات',tg:[{k:'steel',d:r(X*.35)},{k:'steel',d:r(X*.65)},{k:'steel',d:r(X*.9)}],n:6,m:'hits',st:[3,4,5],wind:2,tip:'لكل صفيحة مسافة. قِس، واطلب النقرات من «البرج»، ثم أطلق. كرّر ذلك عند كل انتقال.'},
    {t:'الشاخص المتحرك',tg:[{k:'paper',d:r(X*.45),mo:'cross',sp:w.cls==='air'?1:2.5}],n:6,m:'score',st:[20,30,40],wind:1,tip:'الشاخص يتحرك على سكة. تقدّم أمامه بقدر زمن طيران الرصاصة، ولا توقف حركتك عند الإطلاق.'},
-   {t:`شاخص ${an} الفولاذي`,tg:[{k:ani2,d:r(Math.min(X*.5,250))}],n:4,m:'clean',st:[2,3,4],wind:2,tip:`شاخص فولاذي على هيئة ${an}. أصب منطقة القلب والرئة خلف الكتف الأمامي في الثلث السفلي من الصدر.`}],
-  [{t:`أقصى المدى: ${r(X)}م`,tg:[{k:'steel',d:r(X)}],n:6,m:'hits',st:[2,3,5],wind:3,tip:'هذا أقصى مدى أخلاقي لهذا السلاح. كل خطأ صغير يكبر هنا: المسافة والريح والميلان وحبس النفس.'},
-   {t:`أبعد من المدى: ${far}م`,tg:[{k:'steel',d:far,Rm:1.3}],n:6,m:'hits',st:[1,2,4],wind:3,tip:'تمرين فني لا يُصاد عليه: الرصاصة هنا بطيئة والسقوط كبير. اقرأ حاسب المقذوفات واصبر.'},
+   {t:`شاخص ${an} الفولاذي`,tg:[{k:ani2,d:r(Math.min(X*.4,150))}],n:6,m:'clean',st:[1,2,3],wind:2,tip:`شاخص فولاذي على هيئة ${an}. أصب منطقة القلب والرئة خلف الكتف الأمامي في الثلث السفلي من الصدر.`}],
+  [{t:`أقصى المدى: ${r(X)}م`,tg:[{k:'steel',d:r(X)}],n:6,m:'hits',st:[2,3,4],wind:3,tip:'هذا أقصى مدى أخلاقي لهذا السلاح. كل خطأ صغير يكبر هنا: المسافة والريح والميلان وحبس النفس.'},
+   {t:`أبعد من المدى: ${far}م`,tg:[{k:'steel',d:far,Rm:1.3}],n:8,m:'hits',st:[1,2,2],wind:3,tip:'تمرين فني لا يُصاد عليه: الرصاصة هنا بطيئة والسقوط كبير. اقرأ حاسب المقذوفات واصبر.'},
    {t:'الهبّات القوية',tg:[{k:'paper',d:r(X*.8)}],n:6,m:'score',st:[15,26,36],wind:7,gust:1,tip:'ريح قوية متقلّبة. انتظر لحظة الهدوء النسبي، وصحّح للريح في كل طلقة من جديد.'},
    {t:'الاختبار النهائي',tg:[{k:'steel',d:r(X*.4)},{k:'paper',d:r(X*.6),mo:'cross',sp:w.cls==='air'?1:2},{k:'steel',d:r(X)}],n:9,m:'hits',st:[4,6,8],wind:4,gust:1,tip:'كل ما تعلّمته في اختبار واحد: صفيحة قريبة، وشاخص متحرك، وصفيحة على أقصى المدى، مع ريح متقلّبة.'}]]}
 const ironTip=t=>t.replace('فضع النقطة الحمراء في المركز','فضع قمة الشعيرة في وسط الفريضة تحت مركز الشاخص مباشرة').replace(/اطلب النقرات من «البرج»/g,'ارفع الشعيرة فوق الهدف بقدر السقوط — لا نقرات في الفريضة').replace('حتى يهدأ المنظار','حتى تهدأ الشعيرة').replace('صوّب عكسها بقدر','ضع الشعيرة عكسها بقدر');
@@ -997,7 +1006,7 @@ function launchClay(mode){mode=mode||'away';const sp=(curLesson&&curLesson.tg[0]
  switch(mode){
   case'angle':mk(rnd(-1,1),12,.8,rnd(.3,.6)*side,rnd(17,20),rnd(6,8));break;
   case'cross':mk(-side*22,rnd(20,26),1.5,side*Math.PI/2,rnd(15,18),rnd(4,5.5));break;
-  case'incoming':mk(rnd(-4,4),55,6,Math.PI+rnd(-.1,.1),rnd(12,15),rnd(3,4));break;
+  case'incoming':mk(rnd(-3,3),45,2,Math.PI+rnd(-.06,.06),rnd(16,18),rnd(10,11));break;// rises ~10 m and reaches the shooter (~3 s) instead of landing short at 30 m
   case'rabbit':mk(-side*16,rnd(14,20),.07,side*Math.PI/2,rnd(9,12),0,1);break;
   case'high':mk(rnd(-1,1),10,.8,rnd(-.15,.15),rnd(12,14),rnd(11,13));break;
   case'far':mk(rnd(-1,1),22,1,rnd(-.25,.25),rnd(18,21),rnd(5,6));break;
@@ -1085,7 +1094,7 @@ renderLessons();
 function gyroLbl(){const b=$('#bGyro');b.textContent=gyroOn?'إيقاف الحركة':'حركة الجوال';b.classList.toggle('on',gyroOn)}
 $('#bGyro').onclick=async e=>{e.stopPropagation();
  if(gyroOn){gyroOn=false;S.rig='hand';document.body.dataset.rig='hand';$('#bCal').style.display='none';$('#stick').style.display='';gyroLbl();toast('التصويب باللمس','اسحب بإصبعك لتلتفت — اضغط «حركة الجوال» لتعود إلى التصويب بتحريك الجوال');return}
- S.rig='gyro';document.body.dataset.rig='gyro';await startGyro();if(gyroOn){$('#stick').style.display='';toast('التصويب بتحريك الجوال','حرّك الجوال لتصوّب. إن انحرف المشهد فوجّه الجوال إلى الأمام واضغط «معايرة»')}else{S.rig='hand';document.body.dataset.rig='hand'}gyroLbl()};
+ S.rig='gyro';document.body.dataset.rig='gyro';await startGyro();if(gyroOn){$('#stick').style.display='';toast('التصويب بتحريك الجوال','حرّك الجوال لتصوّب. إن انحرف المشهد فوجّه الجوال إلى الأمام واضغط «توسيط الميدان»')}else{S.rig='hand';document.body.dataset.rig='hand'}gyroLbl()};
 
 /* ---------- RANGE COACH: guidance before the shot, diagnosis after it ---------- */
 let coachT=0,coachMsg='',holdUntil=0,shotCtx=null,lastSpeak=0;
@@ -1096,10 +1105,11 @@ function say(t,force){if(t===coachMsg&&!force)return;coachMsg=t;$('#coachTx').te
 /* ---------- COACH DEMONSTRATION: Salem shoots the drill first, step by step, then hands the rifle over ---------- */
 let demo=null;
 const sleepD=ms=>new Promise(r=>setTimeout(r,ms));
-function solveAim(P){const dx=P.x-cam.x,dz=P.z-cam.z,hz=Math.hypot(dx,dz),r=Math.hypot(hz,P.y-cam.y);let yaw=Math.atan2(dx,dz),pitch=Math.atan2(P.y-cam.y,hz);
- for(let i=0;i<4;i++){const I=impactAt(WP,yaw,pitch,r);yaw+=Math.atan2(dx,dz)-Math.atan2(I.x-cam.x,I.z-cam.z);pitch+=Math.atan2(P.y-cam.y,hz)-Math.atan2(I.y-cam.y,Math.hypot(I.x-cam.x,I.z-cam.z))}return{yaw,pitch,r}}
+function solveAim(P){const dx=P.x-cam.x,dz=P.z-cam.z,hz=Math.hypot(dx,dz);let r=Math.hypot(hz,P.y-cam.y),yaw=Math.atan2(dx,dz),pitch=Math.atan2(P.y-cam.y,hz);
+ // minimise exactly what the hit test measures: the impact's offset on the target's own plane, at the range along the line of sight
+ for(let i=0;i<12;i++){const d=aimDir(yaw,pitch);r=dx*d.x+(P.y-cam.y)*d.y+dz*d.z;const I=impactAt(WP,yaw,pitch,r),lx=(I.x-P.x)*Math.cos(yaw)-(I.z-P.z)*Math.sin(yaw),ly=I.y-P.y;yaw-=lx/r;pitch-=ly/r}return{yaw,pitch,r}}
 // where a moving target will be when the shot arrives (the same model the hit test uses)
-function leadPoint(a){const P0=demoPoint(a);let t=0,P=P0;for(let i=0;i<4;i++){const mx=Math.sin(a.h||0)*(a.v||0)*t,mz=Math.cos(a.h||0)*(a.v||0)*t;P={x:P0.x+mx,y:P0.y-th(a.x,a.z)+th(a.x+mx,a.z+mz)+(a.vy||0)*t,z:P0.z+mz};t=tof(WP,Math.hypot(P.x-cam.x,P.y-cam.y,P.z-cam.z))}return P}
+function leadPoint(a){const P0=demoPoint(a);let t=0,P=P0;for(let i=0;i<4;i++){const mx=Math.sin(a.h||0)*(a.v||0)*t,mz=Math.cos(a.h||0)*(a.v||0)*t;P={x:P0.x+mx,y:P0.y-th(a.x,a.z)+th(a.x+mx,a.z+mz)+(a.vy||0)*t-fallG(a)*t*t,z:P0.z+mz};t=tof(WP,Math.hypot(P.x-cam.x,P.y-cam.y,P.z-cam.z))}return P}
 // aim point: centre of a plate or paper; on an animal dummy the heart-lung zone, behind the front shoulder, low in the chest
 function demoPoint(a){if(a.dummy){const o=a.o,sc=a.sc||1,f=o.len*.2*sc,y=(o.hgt*.55+o.hgt*.22*.75)*sc;return{x:a.x+Math.sin(a.h||0)*f,y:th(a.x,a.z)+(a.y||0)+y,z:a.z+Math.cos(a.h||0)*f}}return{x:a.x,y:th(a.x,a.z)+a.y,z:a.z}}
 function demoTick(dt){if(!demo)return;const d=demo;d.cy+=(d.ty-d.cy)*Math.min(1,dt*d.k);d.cp+=(d.tp-d.cp)*Math.min(1,dt*d.k);cam.yaw=d.cy;cam.pitch=d.cp;
@@ -1250,7 +1260,7 @@ function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;
  if(running){kick*=Math.pow(.02,dt);pollPad();if(killcam){killcam.t+=dt;if(killcam.t>1.8)killcam=null}else update(dt);if(Math.random()<.1)hud()}
  if(M)render();else{g.fillStyle='#231a12';g.fillRect(0,0,W,H)}
  requestAnimationFrame(loop)}
-window.__zinad={get sensor(){return sensor},cam,setWind(s){wind.spd=s},get ani(){return ani},get score(){return score},get eye(){return eye},set eye(v){eye=v},get scoped(){return scoped},get WP(){return WP},S,solveAim,demoPoint,leadPoint,get killcam(){return killcam},get kick(){return kick},get lessonDone(){return lessonDone},startLesson,TRACKS,get curLesson(){return curLesson},get ammo(){return ammo},get reloading(){return reloading},set holding(v){holding=v},get demo(){return demo},get LS(){return LS},get hits(){return hits},get shots(){return shots}};
+window.__zinad={probe(a,y,p){return hitTest(a,y,p,WP,1)},sync(){VY=cam.yaw+sway.x;VP=cam.pitch+sway.y+kick},aimExact(y,p){cam.yaw=y-sway.x;cam.pitch=p-sway.y-kick;VY=y;VP=p},get sensor(){return sensor},cam,setWind(s){wind.spd=s},get ani(){return ani},get score(){return score},get eye(){return eye},set eye(v){eye=v},get scoped(){return scoped},get WP(){return WP},S,solveAim,demoPoint,leadPoint,get killcam(){return killcam},get kick(){return kick},get lessonDone(){return lessonDone},startLesson,TRACKS,get curLesson(){return curLesson},get ammo(){return ammo},get reloading(){return reloading},set holding(v){holding=v},get demo(){return demo},get LS(){return LS},get hits(){return hits},get shots(){return shots}};
 gen();requestAnimationFrame(loop);
 // Open straight onto the range, on the next paper target of the chosen weapon's first stage.
 if(S.autoStart!==false){const id=WV().some(w=>w.id===S.w)?S.w:'bolt',pr=acad(),L=TRACKS[id].flat().find(L=>lessonOpen(L,pr)&&!((pr[L.id]||{}).s))||TRACKS[id][0][0];autoBoot=true;setTimeout(()=>startLesson(L),60)}
