@@ -50,8 +50,10 @@ jobs:
           # camera (AR / optical flow), microphone (voice trigger), vibration (recoil)
           sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#&\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.VIBRATE" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />#' $M
           sed -i 's#android:launchMode="singleTask"#& android:screenOrientation="sensorLandscape"#' $M
-          V=$(date +%y%m%d%H)
-          sed -i "s/versionCode 1/versionCode $V/; s/versionName \"1.0\"/versionName \"1.$V\"/" android/app/build.gradle
+          # version name from game.html (one source); the code only ever grows, so Android accepts every update
+          VN=$(grep -o 'name="app-version" content="[^"]*"' ../game.html | cut -d'"' -f4); VC=$(date +%y%m%d%H)
+          sed -i "s/versionCode 1/versionCode $VC/; s/versionName \"1.0\"/versionName \"$VN\"/" android/app/build.gradle
+          echo "VN=$VN" >> $GITHUB_ENV
           npx cap sync android
       - name: Build
         working-directory: app/android
@@ -79,5 +81,5 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           gh release delete apk-latest --yes --cleanup-tag || true
-          gh release create apk-latest saydar.apk --title "صَيْدَر — أندرويد APK" --latest \
-            --notes "نسخة أندرويد من صَيْدَر (تعمل دون إنترنت). نزّل saydar.apk وثبّته بعد السماح بالتثبيت من مصادر غير معروفة. البناء من الالتزام ${GITHUB_SHA::7}. الرخصة: AGPL-3.0-or-later."
+          gh release create apk-latest saydar.apk --title "صَيْدَر ${VN} — أندرويد APK" --latest \
+            --notes "نسخة أندرويد من صَيْدَر، الإصدار ${VN} (تعمل دون إنترنت). نزّل saydar.apk وثبّته بعد السماح بالتثبيت من مصادر غير معروفة. البناء من الالتزام ${GITHUB_SHA::7}. الرخصة: AGPL-3.0-or-later."
