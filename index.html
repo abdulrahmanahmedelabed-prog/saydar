@@ -1,54 +1,52 @@
 <!DOCTYPE html>
-<!-- Zinad (زِناد) · Copyright (C) 2026 Zinad contributors · SPDX-License-Identifier: AGPL-3.0-or-later · Source: https://github.com/abdulrahmanahmedelabed-prog/zinad -->
+<!-- Saydar (صَيْدَر) · Copyright (C) 2026 Saydar contributors · SPDX-License-Identifier: AGPL-3.0-or-later · Source: https://github.com/abdulrahmanahmedelabed-prog/zinad -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>زِناد — محاكي الصيد الحلال</title>
-<meta name="claude:search" content="صفحة هبوط لبرنامج زِناد، محاكي رماية ببنادق الصيد لصيد طرائد وطيور حلال، يعمل على الجوال وويندوز وبالواقع المعزز ويُركَّب الجوال فيه على منظار وبندقية محاكاة. تعرض المزايا والأسلحة والطرائد وطريقة التركيب والمنصات ودليل مهارات الرماية، بألوان الرمل والجلد والبرتقالي التحذيري. Hunting simulator landing page.">
-<meta name="theme-color" content="#231a12">
+<title>صَيْدَر — محاكي الصيد الحلال</title>
+<meta name="claude:search" content="صفحة هبوط لبرنامج صَيْدَر، محاكي رماية ببنادق الصيد لصيد طرائد وطيور حلال، يعمل على الجوال وويندوز وبالواقع المعزز ويُركَّب الجوال فيه على منظار وبندقية محاكاة. تعرض المزايا والأسلحة والطرائد وطريقة التركيب والمنصات ودليل مهارات الرماية، بألوان الرمل والجلد والبرتقالي التحذيري. Hunting simulator landing page.">
+<meta name="theme-color" content="#14110d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: a field outfitter's catalogue — sure, practical, respectful of the hunt.
-   IDEA: the page behaves like a printed hunting range card and gear manual.
-   PICTURE: a dusk desert seen through a rifle scope, an ibex on the ridge under the crosshair.
-   COLOUR and TYPE: sand #efe4cf, leather #231a12, blaze orange #ff5a1f; Reem Kufi titles, IBM Plex Sans Arabic text.
-   LAYOUT: full-bleed hero, then bands that alternate sand and leather, tables for gear, diagrams for the rigs. */
-:root{color-scheme:light dark;--bg:light-dark(#efe4cf,#17120c);--ink:light-dark(#231a12,#efe4cf);--mut:light-dark(#6b5a43,#b9a88c);--or:#ff5a1f;--deep:#231a12;--line:light-dark(#d6c6a8,#3a2e22);--card:light-dark(#f7efe0,#211a12)}
+/* IDENTITY: Saydar is the rifle sibling of Qawsar (the bow app): same parchment ground, Noto Kufi Arabic,
+   gold for action and ember red for emphasis; dark bands use Qawsar's night brown. Saydar's own colour is ember red,
+   as Qawsar's is green. PICTURE: a dusk desert through a rifle scope, an ibex under the crosshair. */
+:root{color-scheme:light dark;--bg:light-dark(#f7f1e6,#14110d);--ink:light-dark(#241b10,#f3ead9);--mut:light-dark(#6d5d47,#b9ab92);--or:light-dark(#b07a1e,#e3b45c);--red:light-dark(#8f2f1f,#e0664f);--deep:#14110d;--line:light-dark(#e4d6bd,#3a3024);--card:light-dark(#fffaf1,#1d1812)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.7 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.8 "Noto Kufi Arabic","Noto Sans Arabic","Segoe UI",Tahoma,system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(36px,5vw,72px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
-h1,h2,h3{font-family:"Reem Kufi",sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 12px}
-h1{font-size:clamp(56px,10vw,108px);color:#fff}h2{font-size:clamp(28px,4vw,42px)}h3{font-size:20px}
+h1,h2,h3{font-family:"Noto Kufi Arabic",sans-serif;font-weight:800;line-height:1.1;text-wrap:balance;margin:0 0 12px}
+h1{font-size:clamp(52px,9vw,96px);color:#f3ead9}h1 em{font-style:normal;color:#e3b45c}h2{font-size:clamp(28px,4vw,42px)}h3{font-size:20px}
 p{max-width:68ch}
 a{color:inherit}
-nav{position:sticky;top:0;z-index:9;background:var(--deep);color:#efe4cf;display:flex;align-items:center;gap:14px;padding:8px max(5vw,16px);overflow-x:auto}
-nav b{font:700 22px "Reem Kufi";margin-inline-end:auto;white-space:nowrap}nav a{text-decoration:none;opacity:.85;white-space:nowrap;padding:10px 2px}nav a:hover{opacity:1;color:var(--or)}
-.cta{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:12px;background:var(--or);color:#1a120b;font-weight:600;text-decoration:none;white-space:nowrap}
-.cta.ghost{background:transparent;color:#efe4cf;border:1px solid #efe4cf66}
-.hero{background:var(--deep);color:#efe4cf;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px);align-items:center}
-.hero p{font-size:19px;color:#d8c9ae}.hero .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+nav{position:sticky;top:0;z-index:9;background:var(--deep);color:#f3ead9;display:flex;align-items:center;gap:14px;padding:8px max(5vw,16px);overflow-x:auto}
+nav b{font:800 21px "Noto Kufi Arabic";display:flex;align-items:center;gap:9px;margin-inline-end:auto;white-space:nowrap}nav a{text-decoration:none;opacity:.85;white-space:nowrap;padding:10px 2px}nav a:hover{opacity:1;color:#e3b45c}nav b img{width:32px;height:32px}nav>*{flex:none}
+.cta{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:12px;background:#e3b45c;color:#1b1408;font-weight:700;text-decoration:none;white-space:nowrap}
+.cta.ghost{background:#1d1812;color:#f3ead9;border:1px solid #3a3024}
+.hero{background:var(--deep);color:#f3ead9;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero p{font-size:18px;color:#b9ab92}.hero .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
 .hero svg{width:100%;height:auto;display:block}
 .facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:var(--line);border-radius:14px;overflow:hidden;margin-top:28px}
-.facts div{background:#2c2118;padding:14px 16px;color:#d8c9ae;font-size:14px}.facts b{display:block;font:700 30px "Reem Kufi";color:var(--or)}
+.facts div{background:#1d1812;padding:14px 16px;color:#b9ab92;font-size:14px}.facts b{display:block;font:800 30px "Noto Kufi Arabic";color:#e3b45c}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
-.dark{background:var(--deep);color:#efe4cf}.dark .mut,.dark td::before{color:#b9a88c}
+.dark{background:var(--deep);color:#f3ead9}.dark .mut,.dark td::before{color:#b9ab92}.dark .tag{background:#3a2d17;color:#e3b45c}
 .mut{color:var(--mut)}
 table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:start;padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600;color:var(--mut)}
-.dark th,.dark td{border-color:#3a2e22}
+.dark th,.dark td{border-color:#3a3024}
 td.n{white-space:nowrap}
-.tag{display:inline-block;padding:1px 9px;border-radius:99px;background:#ff5a1f22;color:var(--or);font-size:13px;font-weight:600;white-space:nowrap}
+.tag{display:inline-block;padding:1px 9px;border-radius:99px;background:light-dark(#f3e2bd,#3a2d17);color:var(--or);font-size:13px;font-weight:600;white-space:nowrap}
 .rig{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px}
-.rig figure{margin:0;background:var(--card);border-radius:18px;padding:18px}
-.rig svg{width:100%;height:auto;display:block}
+.rig figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.rig svg{width:100%;height:auto;display:block}.dark .rig figure,.dark .note{background:#1d1812;border-color:#3a3024}
 ol{padding-inline-start:22px}ol li{margin:6px 0}
-.note{border-inline-start:4px solid var(--or);padding:10px 14px;background:var(--card);border-radius:8px}
+.note{border:1px solid var(--line);padding:10px 14px;background:var(--card);border-radius:8px}
 kbd{font:600 13px monospace;padding:1px 7px;border:1px solid var(--line);border-radius:6px;white-space:nowrap}
-footer{background:var(--deep);color:#b9a88c;padding:28px max(5vw,16px);font-size:14px}
+footer{background:var(--deep);color:#b9ab92;padding:28px max(5vw,16px);font-size:14px}
 pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px;scroll-behavior:smooth}
 @media(max-width:860px){.hero{grid-template-columns:1fr}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
@@ -56,11 +54,12 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
-<nav aria-label="أقسام الصفحة"><b>زِناد</b><a href="#features">المزايا</a><a href="#weapons">الأسلحة</a><a href="#game">الطرائد</a><a href="#rig">التركيب</a><a href="#platforms">المنصات</a><a href="#train">الأكاديمية</a><a href="#hunt">الصيد الجماعي</a><a href="#skills">المهارة</a><a class="cta" href="game.html">ابدأ الصيد</a></nav>
+<nav aria-label="أقسام الصفحة"><b><img src="icon.svg" alt="">صَيْدَر</b><a href="#features">المزايا</a><a href="#weapons">الأسلحة</a><a href="#game">الطرائد</a><a href="#rig">التركيب</a><a href="#platforms">المنصات</a><a href="#train">الأكاديمية</a><a href="#hunt">الصيد الجماعي</a><a href="#skills">المهارة</a><a class="cta" href="game.html">ابدأ الصيد</a></nav>
 
 <header class="band hero">
  <div>
-  <h1>زِناد</h1>
+  <h1>صَيْدَر</h1>
+  <p style="margin:-4px 0 10px;font-weight:600;color:#e3b45c">من عائلة <a href="https://abdulrahmanahmedelabed-prog.github.io/Qawsar/" style="color:inherit">قوسر</a>: قوسر للقوس، وصَيْدَر للبندقية.</p>
   <p>محاكي رماية ببنادق الصيد العالمية بأنواعها، لطرائد وطيور حلال أكلها. تدخل المقذوفات والريح والتضاريس ورائحتك وصوت خطواتك في كل طلقة. اصطد وحدك أو مع رفاق وكلب صيد، بمواسم وتراخيص وتحدٍّ أسبوعي. يعمل على الجوال وويندوز وفي وضع الواقع المعزز، ويمكن تركيب الجوال على منظار وبندقية محاكاة.</p>
   <div class="row"><a class="cta" href="game.html">ابدأ الصيد الآن</a><a class="cta ghost" href="https://github.com/abdulrahmanahmedelabed-prog/zinad/releases/latest/download/zinad.apk">تنزيل APK لأندرويد</a><a class="cta ghost" href="#rig">دليل تركيب الجوال</a></div>
   <div class="facts"><div><b>8</b>بنادق صيد</div><div><b>15</b>طريدة وطائرًا حلالًا</div><div><b>4</b>بيئات صيد</div><div><b>123</b>درسًا مع مدرّب</div></div>
@@ -74,7 +73,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:
    <radialGradient id="vig"><stop offset=".78" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".85"/></radialGradient>
    <clipPath id="lens"><circle cx="320" cy="260" r="236"/></clipPath>
   </defs>
-  <rect width="640" height="520" fill="#231a12"/>
+  <rect width="640" height="520" fill="#14110d"/>
   <g clip-path="url(#lens)"><g id="sway">
    <rect x="40" y="0" width="560" height="520" fill="url(#sky)"/>
    <circle cx="455" cy="300" r="120" fill="url(#sun)"/>
@@ -92,8 +91,8 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:
   <circle cx="320" cy="260" r="236" fill="none" stroke="#0e0905" stroke-width="10"/>
   <g stroke="#0e0905"><path d="M84 260H250M390 260H556M320 24V190M320 330V496" stroke-width="7"/><path d="M250 260H390M320 190V330" stroke-width="1.6"/></g>
   <g fill="#0e0905"><circle cx="292" cy="260" r="2.6"/><circle cx="264" cy="260" r="2.6"/><circle cx="348" cy="260" r="2.6"/><circle cx="376" cy="260" r="2.6"/><circle cx="320" cy="288" r="2.6"/><circle cx="320" cy="316" r="2.6"/><circle cx="320" cy="232" r="2.6"/><circle cx="320" cy="204" r="2.6"/></g>
-  <circle cx="320" cy="260" r="3.5" fill="#ff5a1f"/>
-  <text x="320" y="430" text-anchor="middle" fill="#ffb08a" font-family="IBM Plex Sans Arabic" font-size="17">×8 · وعل جبلي · 236م · سقوط 21سم</text>
+  <circle cx="320" cy="260" r="3.5" fill="#e0664f"/>
+  <text x="320" y="430" text-anchor="middle" fill="#f3e2bd" font-family="Noto Kufi Arabic" font-size="17">×8 · وعل جبلي · 236م · سقوط 21سم</text>
  </svg>
 </header>
 
@@ -101,7 +100,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:
  <h2>ما أخذناه من أعلى تطبيقات الصيد تقييمًا، وما أضفناه</h2>
  <p class="mut">درسنا فئة ألعاب الصيد الأعلى تقييمًا على Google Play وApp Store، مثل theHunter: Call of the Wild وHunting Clash وDeer Hunter وWild Hunt، واخترنا أقوى أفكارها، ثم أضفنا ما لا تقدمه: أن تقتصر الطرائد على الحلال، وأحكام الصيد الشرعي، وتركيب الجوال على عتاد محاكاة.</p>
  <div class="scroll"><table class="stack">
-  <thead><tr><th>الفكرة</th><th>أين تظهر في الفئة</th><th>كيف طبّقها زِناد</th></tr></thead>
+  <thead><tr><th>الفكرة</th><th>أين تظهر في الفئة</th><th>كيف طبّقها صَيْدَر</th></tr></thead>
   <tbody>
    <tr><td>مقذوفات واقعية</td><td>ألعاب المحاكاة الواقعية</td><td>سقوط الرصاصة وفق السرعة ومسافة التصفير، وانجراف مع الريح، وزمن طيران يفرض التقدّم أمام الطريدة المتحركة. ويحسب الانجراف الدوراني (تأثير ماغنوس والانحراف الجيروسكوبي) وتأثير كوريوليس الأفقي والرأسي حسب خط العرض واتجاه الرمي، ويعرضها حاسب مقذوفات داخل المنظار.</td></tr>
    <tr><td>الجو والسلاح</td><td>محاكيات القنص الاحترافية</td><td>كثافة الهواء حسب الحرارة والارتفاع، وحرارة البارود التي تغيّر سرعة الفوهة، والقفزة الهوائية مع الريح الجانبية، وميل البندقية الذي يظهر في فقاعة تسوية داخل المنظار. وقرص تصفير (برج) يضبط لك المسافة.</td></tr>
@@ -117,7 +116,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:
    <tr><td>مواسم وتراخيص</td><td>محاكيات العالم المفتوح</td><td>لكل طريدة موسم وترخيص بحدّ صيد، ومخالفتها غرامة من رصيدك.</td></tr>
    <tr><td>لعب جماعي وتنافس</td><td>ألعاب الصيد التنافسية</td><td>صيد بالطرد مع رفاق، وغرفة صيد مع أصدقائك، وتحدٍّ أسبوعي ولوحة صدارة.</td></tr>
    <tr><td>جولات قصيرة للجوال</td><td>ألعاب الصيد التنافسية</td><td>تبدأ الجولة في ثوانٍ، مع عدّاد للوقت والدقة والنقاط.</td></tr>
-   <tr><td>جديد في زِناد</td><td>—</td><td>طرائد حلال فقط، وتذكير بالتسمية والإدراك والتذكية، وخصم نقاط على صيد الصغار وعلى السلاح غير المناسب أو المدى غير الأخلاقي، وتركيب الجوال على منظار وبندقية، ووضع الواقع المعزز.</td></tr>
+   <tr><td>جديد في صَيْدَر</td><td>—</td><td>طرائد حلال فقط، وتذكير بالتسمية والإدراك والتذكية، وخصم نقاط على صيد الصغار وعلى السلاح غير المناسب أو المدى غير الأخلاقي، وتركيب الجوال على منظار وبندقية، ووضع الواقع المعزز.</td></tr>
   </tbody></table></div>
 </div></section>
 
@@ -145,25 +144,25 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:
 
 <section class="band dark" id="rig"><div class="in">
  <h2>ركّب جوالك على منظار وبندقية محاكاة</h2>
- <p class="mut">يقرأ زِناد جيروسكوب الجوال، فإذا ثبّتّه على بندقية خشبية أو هوائية معطّلة أو على أنبوب منظار، صار تصويبك الحقيقي هو تصويبك داخل اللعبة.</p>
+ <p class="mut">يقرأ صَيْدَر جيروسكوب الجوال، فإذا ثبّتّه على بندقية خشبية أو هوائية معطّلة أو على أنبوب منظار، صار تصويبك الحقيقي هو تصويبك داخل اللعبة.</p>
  <div class="rig">
   <figure>
    <svg viewBox="0 0 480 230" role="img" aria-label="رسم لجوال مثبت فوق سكة بندقية محاكاة مع زر بلوتوث عند الزناد">
     <rect x="30" y="118" width="300" height="22" rx="6" fill="#6b4a2e"/><path d="M330 112 H460 V128 H330Z" fill="#3a3a3a"/><path d="M60 140 Q40 200 20 206 H90 Q110 170 120 140Z" fill="#6b4a2e"/>
-    <path d="M150 140 q8 26 26 26" stroke="#3a3a3a" stroke-width="5" fill="none"/><circle cx="170" cy="150" r="9" fill="#ff5a1f"/>
+    <path d="M150 140 q8 26 26 26" stroke="#3a3a3a" stroke-width="5" fill="none"/><circle cx="170" cy="150" r="9" fill="#e0664f"/>
     <rect x="160" y="104" width="150" height="10" fill="#555"/>
-    <rect x="180" y="40" width="120" height="66" rx="10" fill="#111" stroke="#ff5a1f" stroke-width="3"/><circle cx="240" cy="73" r="24" fill="#2b2b2b" stroke="#efe4cf" stroke-width="1.5"/><path d="M216 73h48M240 49v48" stroke="#efe4cf" stroke-width="1"/>
-    <g fill="#efe4cf" font-family="IBM Plex Sans Arabic" font-size="13" text-anchor="middle"><text x="240" y="26">الجوال أفقيًا (وضع: جوال على بندقية)</text><text x="235" y="200">زر بلوتوث عند الزناد</text><text x="395" y="150">سكة بيكاتيني 20مم</text></g>
+    <rect x="180" y="40" width="120" height="66" rx="10" fill="#111" stroke="#e0664f" stroke-width="3"/><circle cx="240" cy="73" r="24" fill="#2b2b2b" stroke="#efe4cf" stroke-width="1.5"/><path d="M216 73h48M240 49v48" stroke="#efe4cf" stroke-width="1"/>
+    <g fill="#efe4cf" font-family="Noto Kufi Arabic" font-size="13" text-anchor="middle"><text x="240" y="26">الجوال أفقيًا (وضع: جوال على بندقية)</text><text x="235" y="200">زر بلوتوث عند الزناد</text><text x="395" y="150">سكة بيكاتيني 20مم</text></g>
    </svg>
    <figcaption><h3>على البندقية</h3>
    <ol><li>ثبّت حامل جوال على سكة بيكاتيني أو ويفر، والشاشة نحو عينك.</li><li>اربط زر تصوير بلوتوث أو يد تحكم، وضع الزر عند الزناد.</li><li>اختر «جوال على بندقية»، ثم صوّب نحو أي نقطة واضغط «توسيط الميدان».</li></ol></figcaption>
   </figure>
   <figure>
    <svg viewBox="0 0 480 230" role="img" aria-label="رسم لأنبوب منظار محاكاة يحمل الجوال في نهايته مع عدسة مكبرة أمام العين">
-    <rect x="70" y="80" width="300" height="70" rx="12" fill="#2f2f2f"/><rect x="40" y="70" width="40" height="90" rx="10" fill="#3d3d3d"/><rect x="370" y="60" width="70" height="110" rx="8" fill="#111" stroke="#ff5a1f" stroke-width="3"/>
+    <rect x="70" y="80" width="300" height="70" rx="12" fill="#2f2f2f"/><rect x="40" y="70" width="40" height="90" rx="10" fill="#3d3d3d"/><rect x="370" y="60" width="70" height="110" rx="8" fill="#111" stroke="#e0664f" stroke-width="3"/>
     <circle cx="405" cy="115" r="34" fill="#20302a" stroke="#efe4cf" stroke-width="1.5"/><path d="M371 115h68M405 81v68" stroke="#efe4cf"/>
     <ellipse cx="60" cy="115" rx="8" ry="38" fill="#9ec7d6" opacity=".8"/>
-    <g fill="#efe4cf" font-family="IBM Plex Sans Arabic" font-size="13" text-anchor="middle"><text x="60" y="190">عدسة مكبرة</text><text x="220" y="190">أنبوب أسود يحجب الضوء</text><text x="405" y="40">الجوال في الطرف</text></g>
+    <g fill="#efe4cf" font-family="Noto Kufi Arabic" font-size="13" text-anchor="middle"><text x="60" y="190">عدسة مكبرة</text><text x="220" y="190">أنبوب أسود يحجب الضوء</text><text x="405" y="40">الجوال في الطرف</text></g>
    </svg>
    <figcaption><h3>داخل منظار</h3>
    <ol><li>أنبوب بطول البعد البؤري لعدسة مكبرة (نحو 10 سم لعدسة +10)، والجوال في طرفه.</li><li>اختر «جوال داخل منظار»: تمتلئ الشاشة بدائرة المنظار وتخفت الأزرار.</li><li>الإطلاق بزر بلوتوث، أو بنقرة زناد ميكانيكي يلتقطها الميكروفون، أو بهزّة الارتداد.</li></ol></figcaption>
@@ -228,7 +227,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:
  <h2>اصطد مع رفاقك وكلبك، بمواسم وتراخيص</h2>
  <div class="grid">
   <div><h3>صيد بالطرد</h3><p>ثلاثة رفاق (سعد وناصر وفهد) يتقدمون من الأمام ويطردون الطرائد نحوك. يرتدون سترات برتقالية، ويحذّرك المنظار «لا تطلق — في خط النار» إذا كان أحدهم قرب هدفك. إصابة رفيق تخصم 1500 نقطة، وإصابة كلبك 600.</p></div>
-  <div><h3>غرفة صيد مع أصدقائك</h3><p>اكتب رمز غرفة واحدًا مع أصدقائك، فتصيدون الأرض نفسها والقطعان نفسها، وترون بعضكم ونقاطكم مباشرة. يعمل في نسخة زِناد على Claude.</p></div>
+  <div><h3>غرفة صيد مع أصدقائك</h3><p>اكتب رمز غرفة واحدًا مع أصدقائك، فتصيدون الأرض نفسها والقطعان نفسها، وترون بعضكم ونقاطكم مباشرة. يعمل في نسخة صَيْدَر على Claude.</p></div>
   <div><h3>كلاب الصيد</h3><p><b>السلوقي</b> يطارد الأرانب الهاربة. <b>كلب التأشير</b> يقف على الحجل والدرّاج ثم يطيّرها لك. <b>اللابرادور</b> يجلب الصيد ويتتبع الطريدة المصابة، وبدون كلب قد يضيع أثرها.</p></div>
   <div><h3>مواسم وتراخيص</h3><p>اختر شهر الصيد، واشترِ ترخيصًا من رصيدك: الكبيرة 600، والمتوسطة 300، والطيور 120، والصغيرة 80، ولكل ترخيص حدّ صيد. الصيد بلا ترخيص يكلّف 300 غرامة، وخارج الموسم 200، وفوق الحد 150.</p></div>
   <div><h3>تحدٍّ أسبوعي</h3><p>تحدٍّ جديد كل أسبوع ببيئة وسلاح ومسافة محددة، مثل «اصطد 3 حجل من 20م أو أبعد بالشوزن». جائزته 1000 رصيد.</p></div>
@@ -245,7 +244,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:
  </div>
 </div></section>
 
-<footer><div class="in">زِناد · محاكي صيد للتدريب والترفيه، ولا يغني عن دورات السلامة وتراخيص الصيد. تعامل مع كل سلاح، حقيقي أو محاكٍ، كأنه محشو.<br>برنامج حر مفتوح المصدر برخصة <a href="https://www.gnu.org/licenses/agpl-3.0.html">GNU AGPL-3.0</a> · <a href="https://github.com/abdulrahmanahmedelabed-prog/zinad">الشيفرة المصدرية</a> · <a href="https://github.com/abdulrahmanahmedelabed-prog/zinad/releases/latest/download/zinad.apk">تنزيل APK لأندرويد</a></div></footer>
+<footer><div class="in">صَيْدَر · محاكي صيد للتدريب والترفيه، ولا يغني عن دورات السلامة وتراخيص الصيد. تعامل مع كل سلاح، حقيقي أو محاكٍ، كأنه محشو.<br>برنامج حر مفتوح المصدر برخصة <a href="https://www.gnu.org/licenses/agpl-3.0.html">GNU AGPL-3.0</a> · <a href="https://github.com/abdulrahmanahmedelabed-prog/zinad">الشيفرة المصدرية</a> · <a href="https://github.com/abdulrahmanahmedelabed-prog/zinad/releases/latest/download/zinad.apk">تنزيل APK لأندرويد</a></div></footer>
 
 <script>
 {

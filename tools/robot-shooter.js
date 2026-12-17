@@ -1,7 +1,9 @@
-// Usage: node tools/robot-shooter.js bolt,mag mid [lesson-id,...]   (needs Playwright; opens game.html next to this folder)
+// Usage: node tools/robot-shooter.js bolt,mag beg|mid|pro [lesson-id,...]   (needs Playwright; opens game.html next to this folder)
 // Skilled robot shooter: plays every academy lesson with small human errors and reports stars per lesson.
 const {chromium,devices}=require('playwright');
 const ERR=+(process.env.ERR??1);// ERR=0: perfect shooter (physics check)
+// a steadier hand on beginner, a shakier one on professional (same factor as the game's sway)
+const HS={beg:.6,mid:1,pro:1.3}[process.argv[3]||'mid']||1;
 const WEAP=process.argv[2].split(','),DIFF=process.argv[3]||'mid',ONLY=process.argv[4]||'';
 const gauss=()=>ERR*_g();const _g=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
 (async()=>{const b=await chromium.launch();
@@ -24,7 +26,7 @@ await Promise.all(WEAP.map(async w=>{const ctx=await b.newContext({...devices['P
      const pick=()=>{const tg=z.ani.filter(a=>shotgun?(a.o.s==='c'&&a.st==='fly'&&!a.gone&&Math.hypot(a.x-z.cam.x,a.z-z.cam.z)>8&&Math.hypot(a.x-z.cam.x,a.z-z.cam.z)<z.WP.maxR*.75):((a.paper||a.o.s==='t'||a.dummy)&&a.st!=='dead'));if(!tg.length)return null;tg.sort((a,b)=>Math.hypot(a.x,a.z)-Math.hypot(b.x,b.z));return tg[k%tg.length]};
      let a=pick();if(!a)return 0;const aim=()=>{const s=z.solveAim(z.leadPoint(a));z.cam.yaw=s.yaw+e[0];z.cam.pitch=s.pitch+e[1];z.eye={x:e[2],y:e[3]};z.holding=true};
      aim();for(let i=0;i<(shotgun?4:20);i++){await fr();aim()}
-     const b0=z.shots;aim();{const s=z.solveAim(z.leadPoint(a));z.aimExact(s.yaw+e[0],s.pitch+e[1])}const m0=a.marks?a.marks.length:0,mk0=a.marks&&a.marks[m0-1];document.querySelector('#fire').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));z.holding=false;const mk=a.marks&&a.marks[a.marks.length-1];if(mk&&mk!==mk0)window.__off=(window.__off||[]).concat(Math.hypot(mk.x,mk.y)*100);else if(z.shots>b0&&a.marks)window.__off=(window.__off||[]).concat(-1);return z.shots>b0?2:1},[k,shotgun?[gauss()*.003,gauss()*.003,0,0]:[gauss()*.00025,gauss()*.00025,gauss()*.06,gauss()*.06],shotgun]);
+     const b0=z.shots;aim();{const s=z.solveAim(z.leadPoint(a));z.aimExact(s.yaw+e[0],s.pitch+e[1])}const m0=a.marks?a.marks.length:0,mk0=a.marks&&a.marks[m0-1];document.querySelector('#fire').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));z.holding=false;const mk=a.marks&&a.marks[a.marks.length-1];if(mk&&mk!==mk0)window.__off=(window.__off||[]).concat(Math.hypot(mk.x,mk.y)*100);else if(z.shots>b0&&a.marks)window.__off=(window.__off||[]).concat(-1);return z.shots>b0?2:1},[k,shotgun?[gauss()*.003*HS,gauss()*.003*HS,0,0]:[gauss()*.00025*HS,gauss()*.00025*HS,gauss()*.06,gauss()*.06],shotgun]);
    if(!res){await p.waitForTimeout(150);continue}if(res===2)k++;
    await p.waitForTimeout(Math.max(300,(await p.evaluate(()=>window.__zinad.WP.cyc||.3))*1000))}
   await p.waitForTimeout(2600);

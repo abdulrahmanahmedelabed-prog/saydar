@@ -39,12 +39,13 @@ jobs:
         run: |
           npm init -y >/dev/null
           npm i @capacitor/core@7 @capacitor/android@7 @capacitor/cli@7 @capacitor/assets@3
+          # appId must never change (and the signing key must stay the same), or Android refuses to update the installed app
           cat > capacitor.config.json <<'JSON'
-          {"appId":"io.github.abdulrahmanahmedelabed.zinad","appName":"زِناد","webDir":"www",
-           "android":{"backgroundColor":"#231a12"}}
+          {"appId":"io.github.abdulrahmanahmedelabed.zinad","appName":"صَيْدَر","webDir":"www",
+           "android":{"backgroundColor":"#14110d"}}
           JSON
           npx cap add android
-          npx capacitor-assets generate --android --iconBackgroundColor '#231a12' --splashBackgroundColor '#231a12'
+          npx capacitor-assets generate --android --iconBackgroundColor '#14110d' --splashBackgroundColor '#14110d'
           M=android/app/src/main/AndroidManifest.xml
           # camera (AR / optical flow), microphone (voice trigger), vibration (recoil)
           sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#&\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.VIBRATE" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />#' $M
@@ -78,5 +79,5 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           gh release delete apk-latest --yes --cleanup-tag || true
-          gh release create apk-latest zinad.apk --title "زِناد — أندرويد APK" --latest \
-            --notes "نسخة أندرويد من زِناد (تعمل دون إنترنت). نزّل zinad.apk وثبّته بعد السماح بالتثبيت من مصادر غير معروفة. البناء من الالتزام ${GITHUB_SHA::7}. الرخصة: AGPL-3.0-or-later."
+          gh release create apk-latest zinad.apk --title "صَيْدَر — أندرويد APK" --latest \
+            --notes "نسخة أندرويد من صَيْدَر (تعمل دون إنترنت). نزّل zinad.apk وثبّته بعد السماح بالتثبيت من مصادر غير معروفة. البناء من الالتزام ${GITHUB_SHA::7}. الرخصة: AGPL-3.0-or-later."

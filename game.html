@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<!-- Zinad (زِناد) · Copyright (C) 2026 Zinad contributors · SPDX-License-Identifier: AGPL-3.0-or-later · Source: https://github.com/abdulrahmanahmedelabed-prog/zinad -->
+<!-- Saydar (صَيْدَر) · Copyright (C) 2026 Saydar contributors · SPDX-License-Identifier: AGPL-3.0-or-later · Source: https://github.com/abdulrahmanahmedelabed-prog/zinad -->
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>زِناد — ساحة الصيد</title>
+<title>صَيْدَر — ساحة الصيد</title>
 <meta name="claude:search" content="لعبة محاكاة صيد ببنادق الصيد لطرائد حلال: غزلان ووعول وأيائل وأرانب وبط وحجل في صحراء وجبال وغابة ومستنقع. تصويب بمنظار مع سقوط الرصاصة والرياح وحبس النفس ونداء الطرائد ومنظار ثنائي وسجل صيد. تعمل بالفأرة أو اللمس أو الجيروسكوب مع وضع تركيب الجوال على منظار أو بندقية محاكاة ووضع كاميرا للواقع المعزز. Hunting simulator, sniper scope game.">
 <meta name="theme-color" content="#231a12">
 <link rel="manifest" href="manifest.webmanifest">
@@ -113,7 +113,7 @@ input[type=text],select{min-height:44px;font:16px "IBM Plex Sans Arabic",sans-se
 
 <div id="menu"><div class="card">
   <button id="mX" aria-label="إغلاق القائمة والعودة للصيد" title="العودة للصيد (Esc)">✕</button>
-  <h1>زِناد <span>·</span> ساحة الصيد</h1>
+  <h1>صَيْدَر <span>·</span> ساحة الصيد</h1>
   <p class="note" style="margin:6px 0 0">طرائد حلال فقط · مقذوفات واقعية · رياح ورائحة · منظار حقيقي. <a href="index.html">صفحة البرنامج</a> · <a href="https://github.com/abdulrahmanahmedelabed-prog/zinad" target="_blank" rel="noopener">مفتوح المصدر (AGPL-3.0)</a></p>
   <div class="view" id="vHome">
    <div class="tiles">
@@ -1055,13 +1055,16 @@ function drawFlag(p,q,s){const top=proj(p.x,4,p.z),bot=proj(p.x,3.2,p.z);if(!top
  g.fillStyle='#ff5a1f';g.beginPath();g.moveTo(top.x,top.y);g.lineTo(tip.x,tip.y+fl);g.lineTo(bot.x,bot.y);g.closePath();g.fill()}
 function lessonValue(L){if(L.m==='hits')return hits;if(L.m==='center')return LS.center;if(L.m==='clean')return LS.clean;if(L.m==='score')return LS.score;
  const t=ani.find(a=>a.paper);const gr=t?groupOf(t.marks.slice(-5),t.d):null;return gr?gr.moa:Infinity}
-function lessonStars(L,v){return L.m==='group'?L.st.filter(x=>v<=x).length:L.st.filter(x=>v>=x).length}
+// Score marks follow the level (a shakier hand and gustier wind on professional) and iron sights outside the paper ladder;
+// calibrated with tools/robot-shooter.js so a skilled shooter earns three stars on every level.
+function stOf(L){if(L.m!=='score')return L.st;const w=WEAPONS.find(x=>x.id===L.w),f=(S.diff==='pro'?.85:1)*(w&&w.sight==='iron'&&!L.tipF?.8:1);return f===1?L.st:L.st.map(x=>Math.round(x*f))}
+function lessonStars(L,v){const st=stOf(L);return L.m==='group'?st.filter(x=>v<=x).length:st.filter(x=>v>=x).length}
 function lessonEnd(){const L=curLesson;if(!L)return;const v=lessonValue(L),st=lessonStars(L,v),pr=acad(),old=pr[L.id]||{s:0,xp:0},wasDone=tierDone(L.w,L.tier,pr);
  const xp=Math.round(st*100*DF().pts+(L.m==='score'?v*2:L.m==='group'?0:v*10));
  if(st>old.s||xp>old.xp)pr[L.id]={s:Math.max(st,old.s),xp:Math.max(xp,old.xp)};store.set('acad',pr);
  const nm={hits:'إصابة',center:'في المركز',clean:'في المقتل',score:'نقطة'}[L.m],vt=L.m==='group'?(isFinite(v)?`تجمّع ${v.toFixed(1)} MOA`:'أقل من 3 إصابات على الشاخص'):`${v} ${nm}`;
  const newTier=!wasDone&&tierDone(L.w,L.tier,pr);
- toast(`${'★'.repeat(st)}${'☆'.repeat(3-st)}  ${L.t}`,`${vt} — ${st?(newTier?`أتممت مرحلة ${TIERS[L.tier].n}! شهادتك جاهزة`:'أحسنت! فُتح الدرس التالي'):'لم تنجح بعد: '+(L.m==='group'?`تحتاج تجمّعًا ${L.st[0]} MOA أو أقل`:`تحتاج ${L.st[0]} على الأقل`)} · خبرة +${xp}`);toastT=4.5;
+ toast(`${'★'.repeat(st)}${'☆'.repeat(3-st)}  ${L.t}`,`${vt} — ${st?(newTier?`أتممت مرحلة ${TIERS[L.tier].n}! شهادتك جاهزة`:'أحسنت! فُتح الدرس التالي'):'لم تنجح بعد: '+(L.m==='group'?`تحتاج تجمّعًا ${L.st[0]} MOA أو أقل`:`تحتاج ${stOf(L)[0]} على الأقل`)} · خبرة +${xp}`);toastT=4.5;
  if(coachOn()){say(st===3?'أداء كامل. ثلاث نجوم!':st?'نجحت. أعد الدرس لاحقًا لتجمع النجوم الثلاث':'لا بأس، أعد المحاولة وطبّق ما قلته لك',1);holdUntil=performance.now()+6000}
  setTimeout(()=>{const nx=TRACKS[L.w][L.tier][L.ix+1];if(curLesson===L&&running&&!newTier&&S.autoNext!==false&&(st?nx&&lessonOpen(nx):1)){startLesson(st?nx:L);return}
   if(curLesson===L&&running){openMenu();S.acw=L.w;renderLessons();view('vAcad');$('#acT').scrollIntoView({block:'center'});if(newTier)showCert(L.w,L.tier)}},4600)}
@@ -1078,10 +1081,10 @@ function startLesson(L){curLesson=L;lessonStarting=true;S.map='range';S.w=L.w;S.
  opts($('#mapSel'),MAPS,'map',o=>o.d);opts($('#wSel'),Object.fromEntries(WV().map(w=>[w.id,w])),'w',o=>o.d);$('#go').click()}
 function showCert(wid,ti){const w=WEAPONS.find(x=>x.id===wid),pr=acad(),st=TRACKS[wid][ti].reduce((s,L)=>s+((pr[L.id]||{}).s||0),0),c=document.createElement('canvas');c.width=1200;c.height=820;const x=c.getContext('2d');
  x.fillStyle='#f3ead6';x.fillRect(0,0,1200,820);x.strokeStyle='#231a12';x.lineWidth=14;x.strokeRect(30,30,1140,760);x.strokeStyle='#ff5a1f';x.lineWidth=4;x.strokeRect(52,52,1096,716);
- x.direction='rtl';x.textAlign='center';x.fillStyle='#231a12';x.font='700 92px "Reem Kufi"';x.fillText('زِناد',600,170);
+ x.direction='rtl';x.textAlign='center';x.fillStyle='#231a12';x.font='700 92px "Reem Kufi"';x.fillText('صَيْدَر',600,170);
  x.font='600 46px "Reem Kufi"';x.fillStyle='#ff5a1f';x.fillText('شهادة إتمام مرحلة',600,250);
  x.fillStyle='#231a12';x.font='700 64px "Reem Kufi"';x.fillText(`${TIERS[ti].n} — ${w.n}`,600,350);
- x.font='400 34px "IBM Plex Sans Arabic"';x.fillText('تشهد أكاديمية زِناد للرماية بأن',600,430);
+ x.font='400 34px "IBM Plex Sans Arabic"';x.fillText('تشهد أكاديمية صَيْدَر للرماية بأن',600,430);
  x.font='700 56px "IBM Plex Sans Arabic"';x.fillText(S.nick||'الرامي',600,510);
  x.font='400 32px "IBM Plex Sans Arabic"';x.fillText(`أتمّ دروس المرحلة بـ ${st} من ${TRACKS[wid][ti].length*3} نجمة · رتبته ${rankOf(wStars(wid,pr))}`,600,580);
  x.fillStyle='#7a6a55';x.font='400 26px "IBM Plex Sans Arabic"';x.fillText(new Date().toLocaleDateString('ar'),600,690);x.fillText('محاكاة تدريبية — لا تغني عن دورات السلامة وتراخيص الصيد',600,730);
@@ -1171,7 +1174,7 @@ function coachBrief(L){const items=[],d=L.tg&&L.tg[0]&&L.tg[0].d,Z=WP.zero;let h
   if(L.wind){const wd=(windCross(0)*(tof(WP,d)-d/(WP.v0+air.dv))+extraDrift(WP,0,d).h)*100;items.push(`<strong>الريح:</strong> ${wind.spd.toFixed(1)} م/ث جانبية تحرف الطلقة نحو ${Math.abs(wd).toFixed(0)} سم ${wd>0?'يمينًا':'يسارًا'}: صوّب ${wd>0?'يسار':'يمين'} المركز بقدرها، وانظر إلى الأعلام قبل كل طلقة.`)}
   items.push(`<strong>نصيحة:</strong> ${d<=25?`على القرب تكون الأخطاء الأخرى صغيرة، فيظهر أثر ارتفاع ${SG()==='scope'?'المنظار':SG()==='iron'?'الشعيرة':'الخرزة'} وحده بوضوح. تعلّمه هنا.`:d<=100?'ثبّت وضعيتك وكرّرها في كل طلقة، واحبس نفسك قبل الضغط.':d<=300?'اصبر حتى يهدأ التصويب، ثم اضغط الزناد برفق دون أن تشدّ البندقية.':'على هذا البعد يكبر كل خطأ صغير: الميلان والظل والنفس والريح. خذ وقتك في كل طلقة.'}${SG()==='scope'?' وتأكّد أن لا ظل أسود في المنظار.':SG()==='iron'?' وتأكّد أن الشعيرة في وسط الفريضة.':''}`)}
  else items.push(L.tip);
- items.push(`<strong>المطلوب:</strong> ${L.n} طلقات${L.m==='score'?` — نجمة بـ ${L.st[0]} نقطة، والنجوم الثلاث بـ ${L.st[2]}`:L.m==='hits'?` — نجمة بـ ${L.st[0]} إصابات، والثلاث بـ ${L.st[2]}`:''}.`);
+ items.push(`<strong>المطلوب:</strong> ${L.n} طلقات${L.m==='score'?` — نجمة بـ ${stOf(L)[0]} نقطة، والنجوم الثلاث بـ ${stOf(L)[2]}`:L.m==='hits'?` — نجمة بـ ${L.st[0]} إصابات، والثلاث بـ ${L.st[2]}`:''}.`);
  $('#brT').textContent=head;$('#brL').innerHTML=items.map(x=>`<li>${x}</li>`).join('');$('#brief').style.display='block';$('#coach').style.display='none';holdUntil=performance.now()+1e9;
  if(S.voice)say(head+'. '+items.slice(1,3).join(' ').replace(/<[^>]+>/g,''),1);$('#coach').style.display='none'}
 function briefDone(){if($('#brief').style.display==='none')return;$('#brief').style.display='none';holdUntil=0;coachT=0}
