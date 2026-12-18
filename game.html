@@ -692,13 +692,14 @@ function freeBand(x0,x1){const now=performance.now(),k=(x0|0)+':'+(x1|0)+':'+W+'
  const ob=[...document.querySelectorAll('button,#fire,#stick,#stick *,#coach,.hud>*,#comp,#tur,#demoBar,#toast>*,#party')].filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'&&+getComputedStyle(e).opacity!==0).map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.height&&r.right>x0&&r.left<x1).map(r=>[r.top-6,r.bottom+6]).sort((a,b)=>a[0]-b[0]);
  let best={top:8,bot:8},cur=8;for(const[a,b] of ob){if(a-cur>best.bot-best.top)best={top:cur,bot:a};cur=Math.max(cur,b)}if(H-8-cur>best.bot-best.top)best={top:cur,bot:H-8};
  bandC[k]={t:now,v:best};return best}
+const holdAng=rg=>(drop(WP,rg)+SH(WP))/rg-compAng(WP);
 function drawReticle(x,y,R){const r=RTo(),k=RT(),mp=F*.001*(r.ffp?1:WP.zoom[1]/zoom),ink='#111';g.strokeStyle=ink;g.fillStyle=ink;
  const line=(a,b,c,d,w)=>{g.lineWidth=w;g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()},dot=(a,b,rad)=>{if(Math.hypot(a-x,b-y)<R*.93){g.beginPath();g.arc(a,b,rad,0,6.3);g.fill()}};
  const posts=(s0,top)=>{line(x-R,y,x-s0,y,5);line(x+s0,y,x+R,y,5);line(x,y+s0,x,y+R,5);if(top)line(x,y-R,x,y-s0,5)};
  if(k==='cross'){line(x-R,y,x+R,y,1);line(x,y-R,x,y+R,1);return}
  if(k==='g4'){line(x-R,y,x-R*.22,y,7);line(x+R*.22,y,x+R,y,7);line(x-R*.22,y,x+R*.22,y,1.1);g.beginPath();g.moveTo(x-4,y+R);g.lineTo(x-4,y+R*.06);g.lineTo(x,y+1);g.lineTo(x+4,y+R*.06);g.lineTo(x+4,y+R);g.fill();return}
  if(k==='pso'){g.lineWidth=1.6;const ch=(cx,cy,s)=>{g.beginPath();g.moveTo(cx-s,cy+s*1.3);g.lineTo(cx,cy);g.lineTo(cx+s,cy+s*1.3);g.stroke()};ch(x,y,R*.05);
-  for(let i=1;i<=3;i++)ch(x,y+R*.12*i+R*.04,R*.025);line(x-R*.92,y,x-R*.07,y,1.2);line(x+R*.07,y,x+R*.92,y,1.2);
+  if(!WP.ec){g.font='600 10px monospace';g.textAlign='left';for(const rg of[300,400,500]){const yy=y+F*holdAng(rg);if(yy<y+R*.85){ch(x,yy,R*.016);g.fillStyle=ink;g.fillText(rg/100,x+R*.035,yy+R*.03)}}}line(x-R*.92,y,x-R*.07,y,1.2);line(x+R*.07,y,x+R*.92,y,1.2);
   for(let i=1;i<=10;i++){const d=i*mp;if(d>R*.9)break;const h=i%5?R*.02:R*.04;line(x-d,y,x-d,y-h,1.2);line(x+d,y,x+d,y-h,1.2)}
   // stadia rangefinder: a 1 m tall target fits between the baseline and the curve at its distance (hundreds of metres)
   g.save();g.beginPath();g.arc(x,y,R*.93,0,6.3);g.clip();const bx0=x-R*.66,bx1=x-R*.12,by=y+R*.42,X=d=>bx0+(bx1-bx0)*(d-200)/800;line(bx0,by,bx1,by,1.2);g.lineWidth=1.2;g.beginPath();for(let d=200;d<=1000;d+=20){const py=by-Math.min(F/d,R*.6);d===200?g.moveTo(X(d),py):g.lineTo(X(d),py)}g.stroke();
@@ -712,7 +713,7 @@ function drawReticle(x,y,R){const r=RTo(),k=RT(),mp=F*.001*(r.ffp?1:WP.zoom[1]/z
  const s0=k==='duplex'?R*.35:Math.min(R*.92,Math.max(R*.35,5.6*mp));line(x-R,y,x+R,y,1.2);line(x,y-R,x,y+R,1.2);posts(s0,k==='duplex');
  if(r.mil)for(let i=1;i<=5;i++){const d=mp*i;for(const[a,b] of(r.bdc?[[d,0],[-d,0],[0,-d]]:[[d,0],[-d,0],[0,d],[0,-d]]))dot(x+a,y+b,Math.max(1.4,Math.min(2.4,mp*.12)))}
  g.fillStyle='#ff3b14';g.beginPath();g.arc(x,y,2.2,0,6.3);g.fill();
- if(r.bdc&&!WP.ec){const c=compAng(WP);g.font='600 11px monospace';g.textAlign='left';for(let rg=200;rg<=1000;rg+=100){const yy=y+F*((drop(WP,rg)+SH(WP))/rg-c);if(yy>y+R*.9)break;const w=rg%200?7:13;g.fillStyle=ink;g.fillRect(x-w,yy-1,w*2,2);if(rg%200===0){g.fillStyle='#ff3b14';g.fillText(rg/100,x+w+4,yy+4)}}}}
+ if(r.bdc&&!WP.ec){g.font='600 11px monospace';g.textAlign='left';for(let rg=200;rg<=1000;rg+=100){const yy=y+F*holdAng(rg);if(yy>y+R*.9)break;const w=rg%200?7:13;g.fillStyle=ink;g.fillRect(x-w,yy-1,w*2,2);if(rg%200===0){g.fillStyle='#ff3b14';g.fillText(rg/100,x+w+4,yy+4)}}}}
 // 1x red dot: open view through a thin tube, 2 MOA dot, no eye-box shadow
 function drawRedDot(x,y,R){const Rt=Math.min(W,H)*.47;g.fillStyle='#000a';g.beginPath();g.rect(0,0,W,H);g.moveTo(x+Rt,y);g.arc(x,y,Rt,0,Math.PI*2,true);g.fill();
  g.strokeStyle='#1a1a1a';g.lineWidth=Rt*.06;g.beginPath();g.arc(x,y,Rt*1.03,0,6.3);g.stroke();g.fillStyle='#38d9ff0d';g.beginPath();g.arc(x,y,Rt,0,6.3);g.fill();
@@ -1340,7 +1341,7 @@ function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;
  if(running){kick*=Math.pow(.02,dt);pollPad();if(killcam){killcam.t+=dt;if(killcam.t>1.8)killcam=null}else update(dt);if(Math.random()<.1)hud()}
  if(M)render();else{g.fillStyle='#231a12';g.fillRect(0,0,W,H)}
  requestAnimationFrame(loop)}
-window.__zinad={probe(a,y,p){return hitTest(a,y,p,WP,1)},sync(){VY=cam.yaw+sway.x;VP=cam.pitch+sway.y+kick},aimExact(y,p){cam.yaw=y-sway.x;cam.pitch=p-sway.y-kick;VY=y;VP=p},get sensor(){return sensor},cam,setWind(s){wind.spd=s},get ani(){return ani},get score(){return score},get eye(){return eye},set eye(v){eye=v},get scoped(){return scoped},get WP(){return WP},S,solveAim,demoPoint,leadPoint,get killcam(){return killcam},get kick(){return kick},get lessonDone(){return lessonDone},startLesson,TRACKS,get curLesson(){return curLesson},get ammo(){return ammo},get reloading(){return reloading},set holding(v){holding=v},get demo(){return demo},get LS(){return LS},get hits(){return hits},get shots(){return shots}};
+window.__zinad={holdAng:r=>holdAng(r),probe(a,y,p){return hitTest(a,y,p,WP,1)},sync(){VY=cam.yaw+sway.x;VP=cam.pitch+sway.y+kick},aimExact(y,p){cam.yaw=y-sway.x;cam.pitch=p-sway.y-kick;VY=y;VP=p},get sensor(){return sensor},cam,setWind(s){wind.spd=s},get ani(){return ani},get score(){return score},get eye(){return eye},set eye(v){eye=v},get scoped(){return scoped},get WP(){return WP},S,solveAim,demoPoint,leadPoint,get killcam(){return killcam},get kick(){return kick},get lessonDone(){return lessonDone},startLesson,TRACKS,get curLesson(){return curLesson},get ammo(){return ammo},get reloading(){return reloading},set holding(v){holding=v},get demo(){return demo},get LS(){return LS},get hits(){return hits},get shots(){return shots}};
 gen();requestAnimationFrame(loop);
 // Open straight onto the range, on the next paper target of the chosen weapon's first stage.
 if(S.autoStart!==false){const id=WV().some(w=>w.id===S.w)?S.w:'bolt',pr=acad(),L=TRACKS[id].flat().find(L=>lessonOpen(L,pr)&&!((pr[L.id]||{}).s))||TRACKS[id][0][0];autoBoot=true;setTimeout(()=>startLesson(L),60)}
