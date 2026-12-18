@@ -20,8 +20,9 @@ await Promise.all(WEAP.map(async w=>{const ctx=await b.newContext({...devices['P
   while(Date.now()-T0<120000){const s=await p.evaluate(()=>{const z=window.__zinad;return{shots:z.shots,done:z.lessonDone,ammo:z.ammo,rel:z.reloading>0,kc:!!z.killcam}});
    if(s.done||s.shots>=+n)break;if(s.kc){await p.waitForTimeout(200);continue}
    if(s.ammo<=0){if(!s.rel)await p.keyboard.press('r');await p.waitForTimeout(400);continue}
-   const kk=await p.evaluate(()=>Math.abs(window.__zinad.kick));if(kk>.00003){await p.waitForTimeout(120);continue}
    const shotgun=w==='semi'||w==='ou';
+   // rifles wait for the recoil to settle; a shotgunner swings onto the second clay at once (aimExact already allows for the kick)
+   const kk=await p.evaluate(()=>Math.abs(window.__zinad.kick));if(!shotgun&&kk>.00003){await p.waitForTimeout(120);continue}
    const res=await p.evaluate(async([k,e,shotgun])=>{const z=window.__zinad,fr=()=>new Promise(r=>requestAnimationFrame(r));
      const pick=()=>{const tg=z.ani.filter(a=>shotgun?(a.o.s==='c'&&a.st==='fly'&&!a.gone&&Math.hypot(a.x-z.cam.x,a.z-z.cam.z)>8&&Math.hypot(a.x-z.cam.x,a.z-z.cam.z)<z.WP.maxR*.75):((a.paper||a.o.s==='t'||a.dummy)&&a.st!=='dead'));if(!tg.length)return null;tg.sort((a,b)=>Math.hypot(a.x,a.z)-Math.hypot(b.x,b.z));return tg[k%tg.length]};
      let a=pick();if(!a)return 0;const aim=()=>{const s=z.solveAim(z.leadPoint(a));z.cam.yaw=s.yaw+e[0];z.cam.pitch=s.pitch+e[1];z.eye={x:e[2],y:e[3]};z.holding=true};
@@ -33,7 +34,7 @@ await Promise.all(WEAP.map(async w=>{const ctx=await b.newContext({...devices['P
   const r=await p.evaluate(id=>({s:(JSON.parse(localStorage.getItem('zinad.acad'))[id]||{}).s||0,toast:document.querySelector('#toast').innerText.replace(/\n/g,' | ').slice(0,110)}),id);
   const off=await p.evaluate(()=>window.__off||[]);const offs=off.length?' ⌖'+off.map(x=>x<0?'✗':x.toFixed(1)).join(','):'';
   const v=+((r.toast.match(/(?:★|☆)+[^|]*\| *([\d.]+)/)||[])[1]);if(process.env.JSONL)require('fs').appendFileSync(process.env.JSONL,JSON.stringify({id,v,s:r.s,st,off})+'\n');
-  out.push(`${id.padEnd(12)} ${'★'.repeat(r.s)}${'☆'.repeat(3-r.s)} ${t} [${m} ${st}] → ${r.toast}${offs}`);
+  out.push(`${id.padEnd(12)} ${'★'.repeat(r.s)}${'☆'.repeat(3-r.s)} ${t} [${m} ${st} n${n}] → ${r.toast}${offs}`);
   await p.evaluate(()=>{if(document.querySelector('#menu').style.display!=='none')return;document.querySelector('#bMenu').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))});await p.waitForTimeout(300)}
  console.log(`\n===== ${w} (${DIFF})\n`+out.join('\n')+(errs.length?'\nERR '+errs.join(' ; '):''));await ctx.close()}));
 await b.close()})();
