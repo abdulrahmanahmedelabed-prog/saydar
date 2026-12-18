@@ -665,17 +665,32 @@ function drawScope(){const R=Math.min(W,H)*(S.rig==='scope'?.49:.44),x=W/2,y=H/2
   const sg=g.createRadialGradient(cx,cy2,rr*.8,cx,cy2,rr);sg.addColorStop(0,'#0000');sg.addColorStop(1,'#000');g.fillStyle=sg;g.fillRect(x-R,y-R,2*R,2*R);g.restore()}}
  drawReticle(x,y,R)}
  const t=rangeUnder();g.font='600 14px "IBM Plex Sans Arabic"';g.textAlign='center';g.fillStyle='#ffb08a';
+ // landscape phones/desktop: the black margins beside the scope carry the data instead of covering the view
+ const sw=(W-2*(rr.red?Math.min(W,H)*.5:R))/2,wide=sw>=150,PL=[],PR=[],RAW=[],out=(str,yy,right)=>{if(wide){(right?PR:PL).push(...str.split(/\s+·\s+/));RAW.push([str,yy,right])}else g.fillText(str,x,yy,W-16)};
  const parts=[`×${zoom.toFixed(1)}`,rr.n+(rr.mil&&!rr.ffp&&zoom<WP.zoom[1]-.05?` (الميل صحيح عند ×${WP.zoom[1]})`:'')];if(WP.ec||WP.wcl)parts.push(`برج ${turTxt()}`);if(t){parts.push(`${Math.round(t.d)}م`);if(Math.abs(t.ang)>.035)parts.push(`${t.ang>0?'صعودًا':'نزولًا'} ${Math.abs(t.ang/D2R).toFixed(0)}° · مكافئ ${Math.round(t.d*Math.cos(t.ang))}م`);const dm=(drop(WP,t.d)*Math.cos(t.ang)+SH(WP)-t.d*compAng(WP));if(AID())parts.push(`${dm>0?'سقوط':'ارتفاع'} ${Math.abs(dm*100|0)}سم`);if(t.a.v>2)parts.push(`تقدّم ${(t.a.v*tof(WP,t.d)).toFixed(1)}م`)}
- g.fillText(parts.join('  ·  '),x,y+R*.78);
+ out(parts.join('  ·  '),y+R*.78,1);
  if(S.diff==='beg'&&t&&WP.cls!=='shot'){const P=impactAt(WP,VY,VP,t.d),q=proj(P.x,P.y,P.z);if(q){g.strokeStyle='#38d9ff';g.lineWidth=2;g.beginPath();g.arc(q.x,q.y,6,0,6.3);g.moveTo(q.x-10,q.y);g.lineTo(q.x-3,q.y);g.moveTo(q.x+3,q.y);g.lineTo(q.x+10,q.y);g.stroke()}}
  if(AID()&&t&&t.d>150&&WP.cls!=='shot'){const e=extraDrift(WP,VY,t.d),wd=windCross(VY)*(tof(WP,t.d)-t.d/WP.v0),cm=v=>`${Math.abs(v*100).toFixed(v*100>-10&&v*100<10?1:0)}سم ${v>=0?'يمين':'يسار'}`;
   g.font='500 12px "IBM Plex Sans Arabic"';g.fillStyle='#ffd2b8';
-  g.fillText(`ريح ${cm(wd)}  ·  دوراني ${cm(e.spin)}  ·  كوريوليس ${cm(e.corH)} / ${e.corV>=0?'أعلى':'أسفل'} ${Math.abs(e.corV*100).toFixed(1)}سم`,x,y-R*.95)}
+  out(`ريح ${cm(wd)}  ·  دوراني ${cm(e.spin)}  ·  كوريوليس ${cm(e.corH)} / ${e.corV>=0?'أعلى':'أسفل'} ${Math.abs(e.corV*100).toFixed(1)}سم`,y-R*.95,0)}
  if(holding){g.fillStyle='#ffffff99';g.fillRect(x-40,y-R*.79,80*(1-breath/4),4)}
  {const bw=70,by=y-R*.68,cd=cant/D2R,bx=x+clamp(cd*6,-bw/2+6,bw/2-6);g.fillStyle='#0008';g.fillRect(x-bw/2,by-7,bw,14);g.strokeStyle='#ffffff55';g.strokeRect(x-bw/2,by-7,bw,14);g.fillStyle=Math.abs(cd)<1?'#9be37a':'#ff5a1f';g.beginPath();g.arc(bx,by,5,0,6.3);g.fill();
   g.font='500 11px "IBM Plex Sans Arabic"';g.fillStyle='#ffd2b8';g.textAlign='center';g.fillText(`ميلان ${cd.toFixed(1)}°`,x,by-11)}
  if(AID()&&t&&t.d>150&&WP.cls!=='shot'){g.font='500 12px "IBM Plex Sans Arabic"';g.fillStyle='#ffd2b8';const wc=windCross(VY),aj=WP.sg?6.5e-5*wc*t.d*100:0;
-  g.fillText(`هواء ${Math.round(air.T)}°م · ارتفاع ${air.alt}م · كثافة ${(air.rho*100).toFixed(0)}% · فوهة ${Math.round(WP.v0+air.dv)}م/ث · قفزة هوائية ${aj>=0?'أعلى':'أسفل'} ${Math.abs(aj).toFixed(1)}سم`,x,y-R*.87)}}
+  out(`هواء ${Math.round(air.T)}°م، ارتفاع ${air.alt}م · كثافة ${(air.rho*100).toFixed(0)}%، فوهة ${Math.round(WP.v0+air.dv)}م/ث · قفزة هوائية ${aj>=0?'أعلى':'أسفل'} ${Math.abs(aj).toFixed(1)}سم`,y-R*.87,0)}
+ if(wide){const bR=freeBand(W-sw+4,W-4),bL=freeBand(4,sw-4),fits=(b,n)=>(b.bot-b.top)>=n*15;
+  const blocks=[[PR,'الهدف والمنظار','#ffb08a'],[PL,'الريح والجو','#ffd2b8']].filter(q=>q[0].length);let right=[],left=[];
+  const back=q=>{g.textAlign='center';g.font=q[0]===PR?'600 14px "IBM Plex Sans Arabic"':'500 12px "IBM Plex Sans Arabic"';g.fillStyle=q[2];for(const[str,yy,rt] of RAW)if(!!rt===(q[0]===PR))g.fillText(str,x,yy,W-16)};
+  for(const q of blocks){const n=q[0].length+1,used=right.reduce((a,c)=>a+c[0].length+1,0);if(q[0]===PR)fits(bR,n)?right.push(q):back(q);else if(fits(bL,n))left.push(q);else if(fits(bR,used+n))right.push(q);else back(q)}
+  const pan=(list,cx,b)=>{const n=list.reduce((a,c)=>a+c[0].length+1,0);if(!n)return;const lh=clamp((b.bot-b.top)/n,14,26),fs=lh>=22?15:lh>=17?13:11;let yy=Math.max(b.top,(b.top+b.bot)/2-lh*n/2)+lh*.8;g.textAlign='center';
+   for(const[rows,title,col] of list){g.font=`700 ${Math.min(13,fs)}px "IBM Plex Sans Arabic"`;g.fillStyle='#e3b45c';g.fillText(title,cx,yy,sw-16);g.fillStyle='#e3b45c55';g.fillRect(cx-sw*.3,yy+lh*.3,sw*.6,1);yy+=lh;
+    g.font=`600 ${fs}px "IBM Plex Sans Arabic"`;g.fillStyle=col;for(const r of rows){if(yy>b.bot+lh*.2)break;g.fillText(r,cx,yy,sw-16);yy+=lh}}};
+  pan(right,W-sw/2,bR);pan(left,sw/2,bL)}}
+const bandC={};
+function freeBand(x0,x1){const now=performance.now(),k=(x0|0)+':'+(x1|0)+':'+W+':'+H;if(bandC[k]&&now-bandC[k].t<500)return bandC[k].v;
+ const ob=[...document.querySelectorAll('button,#fire,#stick,#stick *,#coach,.hud>*,#comp,#tur,#demoBar,#toast>*,#party')].filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'&&+getComputedStyle(e).opacity!==0).map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.height&&r.right>x0&&r.left<x1).map(r=>[r.top-6,r.bottom+6]).sort((a,b)=>a[0]-b[0]);
+ let best={top:8,bot:8},cur=8;for(const[a,b] of ob){if(a-cur>best.bot-best.top)best={top:cur,bot:a};cur=Math.max(cur,b)}if(H-8-cur>best.bot-best.top)best={top:cur,bot:H-8};
+ bandC[k]={t:now,v:best};return best}
 function drawReticle(x,y,R){const r=RTo(),k=RT(),mp=F*.001*(r.ffp?1:WP.zoom[1]/zoom),ink='#111';g.strokeStyle=ink;g.fillStyle=ink;
  const line=(a,b,c,d,w)=>{g.lineWidth=w;g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()},dot=(a,b,rad)=>{if(Math.hypot(a-x,b-y)<R*.93){g.beginPath();g.arc(a,b,rad,0,6.3);g.fill()}};
  const posts=(s0,top)=>{line(x-R,y,x-s0,y,5);line(x+s0,y,x+R,y,5);line(x,y+s0,x,y+R,5);if(top)line(x,y-R,x,y-s0,5)};
@@ -1012,7 +1027,7 @@ function trackFor(w){
     C('طبق الأرنب','rabbit',8,[2,4,6],'الطبق يتدحرج على الأرض ويقفز. صوّب تحته قليلًا وأمامه، فهو لا يرتفع كالطبق الطائر.'),
     C('الأطباق العالية','high',8,[3,5,7],'الطبق يصعد عاليًا بسرعة. ارفع السبطانة معه وأطلق وهو ما زال صاعدًا، فوقه قليلًا.'),
     C('أطباق أسرع','away',8,[3,5,7],'السرعة أعلى بالثلث. انطلق مع الطبق مبكرًا، والإطلاق السريع الحاسم أفضل من التردد.',{sp:1.35})],
-   [C('أزواج عابرة','doublecross',10,[3,5,8],'طبقان يتقاطعان من الجهتين. أصب الأول وهو يعبر، ثم اعكس الحركة بسرعة للثاني.'),
+   [C('أزواج عابرة','doublecross',10,[3,4,6],'طبقان يتقاطعان من الجهتين. أصب الأول وهو يعبر، ثم اعكس الحركة بسرعة للثاني.'),
     C('على 40م','far',8,[2,4,6],'الأطباق أبعد، فتتسع الكُرّيات وتضعف. تقدّم أمام الطبق أكثر، ولا تطلق بعد مداه.'),
     C('ريح وهبّات','cross',8,[2,4,6],'الريح تحرف الطبق نفسه. راقب انحرافه وصحّح وأنت تتابعه.',{wind:6,gust:1}),
     C('الاختبار النهائي','mix',12,[5,8,10],'خليط من كل الأنواع دون إنذار: مبتعد وعابر ومقبل وأرنب وعالٍ. اقرأ كل طبق في لحظته.')]]}
@@ -1072,7 +1087,7 @@ function launchClay(mode){mode=mode||'away';const sp=(curLesson&&curLesson.tg[0]
   case'high':mk(rnd(-1,1),10,.8,rnd(-.15,.15),rnd(12,14),rnd(11,13));break;
   case'far':mk(rnd(-1,1),22,1,rnd(-.25,.25),rnd(18,21),rnd(5,6));break;
   case'double':mk(rnd(-1,1),12,.8,-.25,18,7);mk(rnd(-1,1),12,.8,.25,18,7.5);break;
-  case'doublecross':mk(-22,22,1.5,Math.PI/2,16,5);mk(22,26,1.6,-Math.PI/2,16,5.2);break;
+  case'doublecross':mk(-22,22,1.5,Math.PI/2,16,5);mk(20,25,1.6,-Math.PI/2,14,5.2);break;
   default:mk(rnd(-1,1),12,.8,rnd(-.2,.2),rnd(17,20),rnd(6,8))}
  clayT=rnd(2.5,4);tone(300,150,.2,'square',.1)}
 function offTxt(o,r){const c=v=>Math.abs(v*100).toFixed(Math.abs(v)<.1?1:0);let t=`${o.y>=0?'أعلى':'أسفل'} ${c(o.y)}سم · ${o.x>=0?'يمين':'يسار'} ${c(o.x)}سم`;
