@@ -163,6 +163,8 @@ input[type=text],select{min-height:44px;font:16px "IBM Plex Sans Arabic",sans-se
     <label class="sw"><span id="shL">ارتفاع المنظار عن السبطانة</span> <input type="range" id="oSh" min="1" max="10" step="0.5"> <b id="shV"></b></label>
     <label class="sw"><span id="scL">نوع المنظار</span> <select id="oScope"></select></label>
     <p class="note" id="scN" style="margin:0"></p>
+    <label class="sw">المنظار الثنائي <select id="oBino"></select></label>
+    <p class="note" id="biN" style="margin:0"></p>
     <label class="sw"><span id="bkL">كابح الفوهة</span> <select id="oBrake"></select></label>
     <p class="note" id="bkN" style="margin:0"></p>
     <label class="sw"><input type="checkbox" id="oSway" checked> اهتزاز اليد والتنفس عند التصويب (حبس النفس يثبّته)</label>
@@ -229,6 +231,12 @@ const SCOPES={bolt:['mil','duplex','cross','g4','tree','bdc'],mag:['bdc','tree',
  pcp:['mil','tree','duplex','red'],semi:['bead','fiber','rdot'],ou:['bead','fiber','rdot'],lapua:['bdc','tree','mil'],svd:['pso','bdc','tree']};
 function RT(w){w=w||WP;const o=SCOPES[w.id]||['mil'],k=(S.scope||{})[w.id];return o.includes(k)?k:o[0]}
 const RTo=w=>RET[RT(w)];
+// Observation optics: what a hunter looks through before the shot. z = magnification (spotting scope zooms), info = what it tells you.
+const BINOS={lrf:{n:'ثنائي 8× بمقياس مسافة ليزري',e:'يعرض نوع الطريدة ومسافتها، ويميّز الصغير',z:[8,8],two:1,info:'all'},
+ plain:{n:'ثنائي 10× عادي بشبكة ملّيّة',e:'بلا مسافة: قدّرها بنفسك — المسافة = ارتفاع الهدف بالمتر × 1000 ÷ عدد الميل',z:[10,10],two:1,mil:1},
+ mono:{n:'مقياس مسافة ليزري أحادي 6×',e:'يعطي المسافة والزاوية والمسافة الأفقية للرمي، ولا يسمّي الطريدة',z:[6,6],info:'range'},
+ spot:{n:'منظار رصد 20–60× على حامل',e:'يُرى به أثر الرصاصة على الصفيحة البعيدة — كبّر بـ + و− أو العجلة',z:[20,60]}};
+const BN=()=>BINOS[S.bino]||BINOS.lrf;let bz=8;
 // Muzzle devices. k = muzzle displacement relative to a bare muzzle, negative = pushed below the aim point.
 // Measured (PrecisionRifleBlog 2015, one 6XC rifle, bare = 27 MOA): tank brake 2 down, radial 7 and 9 down, chambered side-port 11 up.
 // Shotgun porting is an estimate: published claims run from 10% to 50% less rise, so 30% is used. loud: gas vented towards the shooter (estimate).
@@ -299,6 +307,8 @@ $('#trigSel').innerHTML=Object.entries(TRIG).map(([k,n])=>`<label class="sw"><in
 $('#oBism').checked=S.bism;$('#oCoach').checked=S.coach!==false;$('#oVoice').checked=!!S.voice;$('#oReal').checked=S.real!==false;$('#oAid').checked=!!S.aid;$('#oMount').checked=!!S.mount;$('#oDemo').checked=S.demo!==false;$('#oDemo').onchange=()=>{S.demo=$('#oDemo').checked;store.set('set',S)};$('#oAuto').checked=S.autoStart!==false;$('#oAuto').onchange=()=>{S.autoStart=S.autoNext=$('#oAuto').checked;store.set('set',S)};
 const scUI=()=>{const w=WEAPONS.find(x=>x.id===S.w)||WEAPONS[0],cur=RT(w);$('#scL').textContent=`${w.sight==='iron'?'نوع التصويبة':w.sight==='bead'?'نوع الخرزة':'نوع المنظار'} · ${w.n}`;
  $('#oScope').innerHTML=(SCOPES[w.id]||[]).map(k=>`<option value="${k}"${k===cur?' selected':''}>${RET[k].n}</option>`).join('');const r=RET[cur];$('#scN').textContent=r.e+(r.z?` · تكبير ${r.z[0]===r.z[1]?r.z[0]+'×':r.z.join('–')+'×'}`:` · تكبير ${(w.zoom0||w.zoom).join('–')}×`.replace(' · تكبير 1–1×',''))};
+const biUI=()=>{const k=BINOS[S.bino]?S.bino:'lrf';$('#oBino').innerHTML=Object.entries(BINOS).map(([v,o])=>`<option value="${v}"${v===k?' selected':''}>${o.n}</option>`).join('');$('#biN').textContent=BINOS[k].e};
+$('#oBino').onchange=()=>{S.bino=$('#oBino').value;store.set('set',S);biUI()};biUI();
 const bkUI=()=>{const w=WEAPONS.find(x=>x.id===S.w)||WEAPONS[0],cur=BKk(w);$('#bkL').textContent=`كابح الفوهة · ${w.n}`;$('#oBrake').innerHTML=BRK[w.id].map(k=>`<option value="${k}"${k===cur?' selected':''}>${BRAKES[k].n}</option>`).join('');$('#bkN').textContent=BRAKES[cur].e};
 $('#oBrake').onchange=()=>{S.brk=S.brk||{};S.brk[S.w]=$('#oBrake').value;store.set('set',S);bkUI()};
 $('#oScope').onchange=()=>{S.scope=S.scope||{};S.scope[S.w]=$('#oScope').value;store.set('set',S);const w=WEAPONS.find(x=>x.id===S.w);if(w)applyScope(w);scUI()};
@@ -425,7 +435,7 @@ function tone(f1,f2,dur,type='sine',vol=.3,delay=0){const a=ac();if(!a)return;co
 /* ---------- UI ---------- */
 let toastT=0;function toast(m,sub=''){const e=$('#toast');e.innerHTML='';e.append(m);if(sub){const s=document.createElement('small');s.textContent=sub;e.append(s)}e.style.opacity=1;toastT=3.2}
 function hud(){$('#wn').textContent=WP.n;$('#am').innerHTML=Array.from({length:WP.mag},(_,i)=>`<i class="${i<ammo?'':'e'}"></i>`).join('');
- $('#st').textContent=(reloading>0?'يلقّم… ':'')+(WP.ec||WP.wcl?`${turTxt()} `:'')+(sensor!=='none'&&sensor!=='gyro'?`[${{compass:'بوصلة',cam:'تسارع+كاميرا',accel:'تسارع'}[sensor]}] `:'')+(crouch?'منحنٍ ':'')+(scoped?`×${zoom.toFixed(1)}`:bino?'منظار ثنائي ×8':'');
+ $('#st').textContent=(reloading>0?'يلقّم… ':'')+(WP.ec||WP.wcl?`${turTxt()} `:'')+(sensor!=='none'&&sensor!=='gyro'?`[${{compass:'بوصلة',cam:'تسارع+كاميرا',accel:'تسارع'}[sensor]}] `:'')+(crouch?'منحنٍ ':'')+(scoped?`×${zoom.toFixed(1)}`:bino?`${{mono:'مقياس',spot:'رصد'}[S.bino]||'ثنائي'} ×${Math.round(bz)}`:'');
  $('#sc').textContent=Math.round(score);const rel=((wind.dir-cam.yaw)/D2R+720)%360;
  $('#wd').textContent=`رياح ${wind.spd.toFixed(1)} م/ث ${'↑↗→↘↓↙←↖'[Math.round(rel/45)%8]}`;
  const m=Math.floor(huntT/60);$('#tm').textContent=`${m}:${String(Math.floor(huntT%60)).padStart(2,'0')} · إصابات ${hits}/${shots}`;
@@ -552,7 +562,7 @@ let curFov=baseFov;
 // Angle the display covers at the eye: phone ~15cm at 35cm, desktop monitor at 60cm, phone in a scope tube seen through a magnifier ~45deg
 function screenFov(){if(S.rig==='scope')return 45*D2R;const coarse=matchMedia('(pointer:coarse)').matches,cm=W*(coarse?.017:.026),eye=coarse?35:60;return 2*Math.atan(cm/2/eye)}
 function render(){
- const ar=S.rig==='ar',ref=S.real!==false?screenFov():baseFov,fov=scoped?ref/zoom:bino?ref/8:baseFov;curFov=fov;setView(fov);
+ const ar=S.rig==='ar',ref=S.real!==false?screenFov():baseFov,fov=scoped?ref/zoom:bino?ref/bz:baseFov;curFov=fov;setView(fov);
  g.clearRect(0,0,W,H);
  const hy=H/2+F*Math.tan(VP),T=TOD[S.tod];
  if(!ar){
@@ -636,10 +646,10 @@ function drawAnimal(a,q){if(a.o.s==='t')return drawTarget(a,q);if(a.o.s==='c')re
  g.scale(s*fxE*dir,s);
  if(o.s==='q')quad(a,o);else if(o.s==='h')hare(a,o);else bird(a,o,s);
  g.restore();
- if(S.aid&&AID()&&(bino||scoped)&&a.st!=='dead'&&s*o.len<40){const hw=Math.max(10,s*o.len*.7),hh=Math.max(8,s*(o.hgt||o.len)*.9),cx=q.x,cy2=q.y-hh*.6,c=5;g.strokeStyle=a.young?'#7fd0ff':'#ff5a1f';g.lineWidth=1.5;g.beginPath();
+ if(S.aid&&AID()&&((bino&&BN().info==='all')||scoped)&&a.st!=='dead'&&s*o.len<40){const hw=Math.max(10,s*o.len*.7),hh=Math.max(8,s*(o.hgt||o.len)*.9),cx=q.x,cy2=q.y-hh*.6,c=5;g.strokeStyle=a.young?'#7fd0ff':'#ff5a1f';g.lineWidth=1.5;g.beginPath();
   for(const[sx,sy2] of[[-1,-1],[1,-1],[-1,1],[1,1]]){g.moveTo(cx+sx*hw,cy2+sy2*hh-sy2*c);g.lineTo(cx+sx*hw,cy2+sy2*hh);g.lineTo(cx+sx*hw-sx*c,cy2+sy2*hh)}g.stroke()}
  if((bino||scoped)&&s>2.5&&a.st!=='dead'&&!a.isDog&&AID()){g.fillStyle='#fff';g.font='600 12px "IBM Plex Sans Arabic"';g.textAlign='center';const r=Math.hypot(a.x-cam.x,a.z-cam.z);
-  if(bino)g.fillText(`${o.n}${a.young?' (صغير)':''} · ${Math.round(r)}م`,q.x,q.y-s*(o.hgt||o.len)*1.5-6)}}
+  if(bino&&BN().info==='all')g.fillText(`${o.n}${a.young?' (صغير)':''} · ${Math.round(r)}م`,q.x,q.y-s*(o.hgt||o.len)*1.5-6)}}
 function quad(a,o){const L=o.len,H0=o.hgt,legH=H0*.55,bR=H0*.22,run=a.v>3,sw=Math.sin(a.ph)*(run?.5:.25)*(a.v>0?1:0);
  g.lineCap='round';g.strokeStyle=o.col;g.lineWidth=H0*.07;
  const leg=(x,ph)=>{g.beginPath();g.moveTo(x,-(legH+bR*.3));g.lineTo(x+Math.sin(ph)*legH*.4,0);g.stroke()};
@@ -768,8 +778,19 @@ function drawBead(){const x=W/2,y=H/2,u=Math.min(W,H);if(RT()==='rdot'){drawRedD
  if(RT()==='fiber'){g.fillStyle='#c9c2b2';g.beginPath();g.arc(x,y+u*.05-eye.y*u*.02,u*.004,0,6.3);g.fill();g.shadowColor='#5dff4a';g.shadowBlur=10;g.fillStyle='#7dff5a';g.beginPath();g.arc(x,y+u*.008,u*.008,0,6.3);g.fill();g.shadowBlur=0}
  else{g.fillStyle='#f3efe6';g.beginPath();g.arc(x,y+u*.008,u*.007,0,6.3);g.fill()}
  g.strokeStyle='#ffffff30';g.beginPath();g.arc(x,y,F*(WP.spr||.02),0,6.3);g.stroke();sightInfo(H-u*.06)}
-function drawBino(){const R=Math.min(W,H)*.4,x=W/2,y=H/2;g.fillStyle='#000';g.beginPath();g.rect(0,0,W,H);g.moveTo(x-R*.62+R,y);g.arc(x-R*.62,y,R,0,Math.PI*2,true);g.moveTo(x+R*.62+R,y);g.arc(x+R*.62,y,R,0,Math.PI*2,true);g.fill('evenodd');
- const t=rangeUnder();if(t){g.fillStyle='#fff';g.font='700 16px "Reem Kufi"';g.textAlign='center';g.fillText(`${t.a.o.n} · ${Math.round(t.d)}م · ${t.a.young?'صغير — لا يُصاد':'حلال ✓'}`,x,y+R*.85)}}
+function drawBino(){const b=BN(),x=W/2,y=H/2,R=Math.min(W,H)*(b.two?.4:.46);g.fillStyle='#000';g.save();
+ // black outside the union of the two eyepieces (an even-odd pair would blacken their overlap)
+ if(b.two){g.beginPath();g.rect(0,0,W,H);g.moveTo(x+R*.62+R,y);g.arc(x+R*.62,y,R,0,Math.PI*2,true);g.clip('evenodd');g.beginPath();g.rect(0,0,W,H);g.moveTo(x-R*.62+R,y);g.arc(x-R*.62,y,R,0,Math.PI*2,true)}else{g.beginPath();g.rect(0,0,W,H);g.moveTo(x+R,y);g.arc(x,y,R,0,Math.PI*2,true)}g.fill('evenodd');g.restore();
+ const t=rangeUnder(),ink='#e9e2cf',txt=(s0,yy,f=16)=>{g.fillStyle='#fff';g.font=`700 ${f}px "IBM Plex Sans Arabic"`;g.textAlign='center';g.fillText(s0,x,yy,W-16)};
+ if(b.mil){const m=F*.001;g.strokeStyle=ink;g.fillStyle=ink;g.lineWidth=1;g.beginPath();g.moveTo(x-R*.5,y);g.lineTo(x+R*.5,y);g.moveTo(x,y-R*.5);g.lineTo(x,y+R*.5);g.stroke();
+  g.font='500 10px monospace';g.textAlign='center';for(let i=-10;i<=10;i++){const L=i%5?4:8;if(Math.abs(i*m)>R*.5)continue;g.fillRect(x+i*m-.5,y-L/2,1,L);g.fillRect(x-L/2,y+i*m-.5,L,1);if(i&&i%5===0){g.fillText(Math.abs(i),x+i*m,y-10);g.fillText(Math.abs(i),x+14,y+i*m+3)}}
+  txt('شبكة ملّيّة: المسافة = الارتفاع بالمتر × 1000 ÷ الميل',y+R*.66,13)}
+ else if(b.info==='range'){g.strokeStyle='#ff3b14';g.lineWidth=1.5;const q=R*.07;g.strokeRect(x-q,y-q,2*q,2*q);
+  if(t){const h=t.d*Math.cos(t.ang||0),a=(t.ang||0)/D2R;g.direction='ltr';g.fillStyle='#ff3b14';g.font='700 22px monospace';g.textAlign='center';g.fillText(`${Math.round(t.d)} m`,x,y+R*.42);
+   g.font='600 14px monospace';g.fillText(`${a>=0?'+':''}${a.toFixed(1)}°   HD ${Math.round(h)} m`,x,y+R*.55);g.direction='inherit';txt(`المسافة ${Math.round(t.d)}م · الزاوية ${Math.abs(a).toFixed(1)}° ${a>=0?'صعودًا':'نزولًا'} · المسافة الأفقية ${Math.round(h)}م`,y+R*.7,13)}
+  else{g.fillStyle='#ff3b14';g.font='700 20px monospace';g.textAlign='center';g.fillText('- - -',x,y+R*.42)}}
+ else if(b.info==='all'){if(t)txt(`${t.a.o.n} · ${Math.round(t.d)}م · ${t.a.young?'صغير — لا يُصاد':'حلال ✓'}`,y+R*.7)}
+ else txt(`×${Math.round(bz)} — ابحث عن أثر الرصاصة على الصفيحة`,y+R*.7,13)}
 function drawKillcam(){const k=killcam,p=Math.min(1,k.t/1.4),q=proj(k.e.P.x,k.e.P.y,k.e.P.z);
  g.fillStyle=`rgba(0,0,0,${.35*Math.sin(p*Math.PI)})`;g.fillRect(0,0,W,H);
  if(q){g.strokeStyle='#ffcf8a';g.lineWidth=2;g.setLineDash([6,6]);g.beginPath();g.moveTo(W/2,H);const mx=W/2+(q.x-W/2)*p,my=H+(q.y-H)*p;g.quadraticCurveTo(W/2,(H+q.y)/2-40,mx,my);g.stroke();g.setLineDash([]);
@@ -788,7 +809,8 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('pointermove',e=>{if(document.pointerLockElement===cv){look(e.movementX,e.movementY);return}
  if(drag&&e.pointerId===drag.id){look(drag.x-e.clientX,drag.y-e.clientY);drag.x=e.clientX;drag.y=e.clientY}});
 addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag.id)drag=null});
-cv.addEventListener('wheel',e=>{if(scoped){zoom=clamp(zoom*(e.deltaY<0?1.15:1/1.15),WP.zoom[0],WP.zoom[1]);hud()}},{passive:true});
+const bzStep=k=>{bz=clamp(bz*k,BN().z[0],BN().z[1]);hud()};
+cv.addEventListener('wheel',e=>{if(bino){bzStep(e.deltaY<0?1.15:1/1.15);return}if(scoped){zoom=clamp(zoom*(e.deltaY<0?1.15:1/1.15),WP.zoom[0],WP.zoom[1]);hud()}},{passive:true});
 const keys={};
 addEventListener('keydown',e=>{ac();if(!running){return}const k=e.key.toLowerCase();keys[k]=1;
  if(k==='escape'){if($('#brief').style.display!=='none'){briefDone();return}openMenu();return}
@@ -797,6 +819,7 @@ addEventListener('keydown',e=>{ac();if(!running){return}const k=e.key.toLowerCas
  else if(k==='shift'){if(breathCD<=0)holding=true}else if(k==='control'){crouch=!crouch;hud()}
  else if(k===' '||k==='enter')fire();
  else if(S.trig.includes('key')&&!'wasdrbcqfzt'.includes(k)&&k.length>0&&(S.rig!=='hand'||/audio|volume|media/i.test(e.key)))fire();
+ if(bino&&(k==='z'||k==='x')){bzStep(k==='z'?1.25:.8)}
  if(k==='z'&&scoped){zoom=clamp(zoom*1.25,WP.zoom[0],WP.zoom[1]);hud()}if(k==='x'&&scoped){zoom=clamp(zoom/1.25,WP.zoom[0],WP.zoom[1]);hud()}
  movKeys()});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys[k]=0;if(k==='shift')holding=false;movKeys()});
@@ -805,7 +828,7 @@ const SG=()=>(WP&&WP.sight)||'scope';
 // The rifle lives on the shooter's eye: a scoped rifle is always seen through its scope, an iron-sighted one through its sights.
 // Each time it comes back to the shoulder the eye lands a little off — finding the sight picture again is the skill.
 function shoulder(){if(scoped)return;const m={beg:.18,mid:.35,pro:.5}[S.diff]||.3,a=rnd(0,6.28);eye={x:Math.cos(a)*m,y:Math.sin(a)*m};scoped=true;bino=false;lowered=false;zoom=clamp(zoom,WP.zoom[0],WP.zoom[1]);$('#bBino').classList.remove('on');hud()}
-function toggleBino(){if(bino){bino=false;shoulder()}else{bino=true;scoped=false}$('#bBino').classList.toggle('on',bino);hud()}
+function toggleBino(){if(bino){bino=false;shoulder()}else{bino=true;scoped=false;bz=clamp(bz,BN().z[0],BN().z[1])}$('#bZin').style.display=$('#bZout').style.display=bino?(BN().z[1]>BN().z[0]?'':'none'):SG()==='scope'?'':'none';$('#bBino').classList.toggle('on',bino);hud()}
 function toggleScope(){if(!scoped)shoulder()}
 let lowered=false,walkT=0;
 function doCall(){if(M&&M.range){if(WP.cls==='shot')launchClay();else{for(const a of ani)if(a.marks)a.marks=[];toast('مُسحت آثار الإصابات')}return}if(callCD>0){toast('انتظر قبل النداء التالي');return}callCD=20;
@@ -862,7 +885,7 @@ for(const v of['pointerup','pointercancel','blur'])addEventListener(v,turStop);
 btn('#fire',fire);btn('#bDial',dial);btn('#bScope',toggleScope);btn('#bRel',reload);btn('#bCall',doCall);
 btn('#bBino',toggleBino);
 btn('#bCrouch',()=>{crouch=!crouch;$('#bCrouch').classList.toggle('on',crouch);hud()});
-btn('#bZin',()=>{zoom=clamp(zoom*1.3,WP.zoom[0],WP.zoom[1]);hud()});btn('#bZout',()=>{zoom=clamp(zoom/1.3,WP.zoom[0],WP.zoom[1]);hud()});
+btn('#bZin',()=>{if(bino){bzStep(1.25);return}zoom=clamp(zoom*1.3,WP.zoom[0],WP.zoom[1]);hud()});btn('#bZout',()=>{if(bino){bzStep(1/1.25);return}zoom=clamp(zoom/1.3,WP.zoom[0],WP.zoom[1]);hud()});
 btn('#bBreath',()=>{if(breathCD<=0)holding=true});$('#bBreath').addEventListener('pointerup',()=>holding=false);
 btn('#bMenu',openMenu);btn('#bCal',calibrate);
 // joystick
