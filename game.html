@@ -55,9 +55,12 @@ body.demo #coach{border-color:#ff5a1f;font-size:16px;max-width:min(680px,86vw)}
 #coach svg{flex:none;width:38px;height:38px}#coach b{display:block;color:#ff8a5c;font-size:12px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin-top:18px}.tile{min-height:104px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;padding:16px 18px;font-size:19px;text-align:start}.tile small{font-size:13px;font-weight:400;opacity:.85;line-height:1.5}
 .back{margin:14px 0 2px;padding:8px 16px}.back::before{content:"→ "}
-#tur{position:fixed;right:max(12px,env(safe-area-inset-right));top:96px;z-index:7;display:none;background:#1d150eeb;border:1px solid #ffffff22;border-radius:14px;padding:6px 10px;font-size:13px;max-width:290px}
-#tur .tr{display:flex;gap:6px;align-items:center;justify-content:space-between;margin:3px 0}#tur button{min-width:42px;min-height:36px;padding:2px 8px;font-size:15px}#tur b{min-width:112px;text-align:center;font-weight:600}#tSol{color:#ffb08a;font-size:12px;margin:4px 0;line-height:1.5}
-@media(max-height:520px){#tur{top:58px;font-size:12px}#tur button{min-height:32px}}
+#tur{position:fixed;right:max(10px,env(safe-area-inset-right));top:96px;z-index:7;display:none;background:#14100cf2;border:1px solid #ffffff22;border-radius:14px;padding:8px;font-size:13px;width:250px;touch-action:none;user-select:none;-webkit-user-select:none}
+#tur button{min-width:38px;min-height:38px;padding:0 6px;font-size:18px}#tur .t1{display:flex;gap:5px;align-items:center}#tcE{flex:1;min-width:0;height:42px;cursor:ew-resize;touch-action:none}
+#tur .t2{display:flex;gap:8px;margin:6px 0}#tur .ti{flex:1;min-width:0}#tur .ti>div:not(#tSol){display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-bottom:4px}#tur b{font-weight:600;text-align:left;line-height:1.2}#tur b big{display:block;font-size:19px;color:#ffb08a}#tur b small{font-weight:400;opacity:.8;white-space:nowrap}
+#tur .t3{display:flex;flex-direction:column;gap:4px;width:44px}#tcW{width:44px;height:84px;cursor:ns-resize;touch-action:none}#tSol{color:#ffb08a;font-size:12px;line-height:1.45}#tur .t4{display:flex;gap:6px}#tur .t4 button{flex:1;font-size:13px;min-height:34px}
+@media(max-height:380px){.turon #bZin,.turon #bZout,.turon #bBreath{visibility:hidden}}
+@media(max-height:520px){#tur{top:52px;padding:6px;font-size:12px}#tur button{min-height:32px}#tcE{height:34px}#tcW{height:52px}#tur .t2{margin:4px 0}#tur b big{font-size:16px}#tSol{font-size:11px;line-height:1.3}#tur .t4 button{min-height:30px}}
 #goRow{position:sticky;bottom:-16px;z-index:2;background:#2b2016;padding:12px 0 14px;margin-bottom:-8px;box-shadow:0 -14px 18px -10px #0009}
 #mX{position:sticky;top:0;float:left;z-index:3;width:44px;height:44px;border-radius:50%;font-size:20px;padding:0;margin:-6px -6px 0 0}
 .card{width:min(860px,100%);background:#2b2016;border:1px solid #ffffff1c;border-radius:20px;padding:clamp(16px,3vw,28px);box-shadow:0 30px 80px #000a}
@@ -94,9 +97,10 @@ input[type=text],select{min-height:44px;font:16px "IBM Plex Sans Arabic",sans-se
 <div class="hud" id="comp"><div id="compi"></div></div>
 <div class="hud" id="toast"></div>
 <div id="party"></div>
-<div id="tur" aria-label="أبراج المنظار"><div class="tr"><span>الارتفاع</span><button data-t="ed" aria-label="نقرة للأسفل">▼</button><b id="tE"></b><button data-t="eu" aria-label="نقرة للأعلى">▲</button></div>
- <div class="tr" dir="ltr"><button data-t="wl" aria-label="نقرة لليسار">◀</button><b id="tW"></b><button data-t="wr" aria-label="نقرة لليمين">▶</button><span dir="rtl">الريح</span></div>
- <div id="tSol"></div><div class="tr"><button data-t="ap" id="tAp">طبّق الحل</button><button data-t="z">صفّر البرجين</button></div></div>
+<div id="tur" dir="ltr" aria-label="طبّتا المنظار"><div class="t1"><button data-t="ed" aria-label="العلوية: نقرة للأسفل">−</button><canvas id="tcE" role="img" aria-label="الطبة العلوية: اسحب أفقيًا"></canvas><button data-t="eu" aria-label="العلوية: نقرة للأعلى">+</button></div>
+ <div class="t2"><div class="ti" dir="rtl"><div><span>العلوية</span><b id="tE"></b></div><div><span>الجانبية</span><b id="tW"></b></div><div id="tSol"></div></div>
+ <div class="t3"><button data-t="wr" aria-label="الجانبية: نقرة لليمين">+</button><canvas id="tcW" role="img" aria-label="الطبة الجانبية: اسحب عموديًا"></canvas><button data-t="wl" aria-label="الجانبية: نقرة لليسار">−</button></div></div>
+ <div class="t4" dir="rtl"><button data-t="ap" id="tAp">طبّق الحل</button><button data-t="z">صفّر</button></div></div>
 <div id="brief" role="dialog" aria-labelledby="brT"><div class="bh"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#3a2c1f"/><circle cx="20" cy="17" r="7" fill="#d9a77a"/><path d="M11 15q9-9 18 0v-2q-9-8-18 0z" fill="#ff5a1f"/><path d="M9 14h22v2H9z" fill="#ff5a1f"/><path d="M7 36q13-14 26 0z" fill="#ff5a1f"/></svg><div><small>المدرّب سالم · دورك الآن</small><b id="brT"></b></div></div><ul id="brL"></ul><div style="display:flex;gap:8px"><button id="brOk" style="flex:2">دوري، ابدأ</button><button id="brRe" style="flex:1;background:#3a2c1f;color:#f3ead6">شاهد المدرّب مرة أخرى</button></div></div>
 <div id="demoBar"><span class="dt">المدرّب سالم يطبّق التمرين أمامك — شاهد</span><button id="demoSkip">تخطَّ</button></div>
 <div id="coach" aria-live="polite"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#3a2c1f"/><circle cx="20" cy="17" r="7" fill="#d9a77a"/><path d="M11 15q9-9 18 0v-2q-9-8-18 0z" fill="#ff5a1f"/><path d="M9 14h22v2H9z" fill="#ff5a1f"/><path d="M7 36q13-14 26 0z" fill="#ff5a1f"/></svg><div><b>المدرّب سالم</b><span id="coachTx"></span></div></div>
@@ -317,7 +321,7 @@ const baseFov=55*D2R;let callMark=null,startHerd=null;
 function gen(){
  startHerd=null;M=MAPS[S.map];WP=WEAPONS.find(w=>w.id===S.w);props=[];ani=[];fx=[];RNG=S.mode==='online'&&S.party?seeded(S.party+'|'+S.map):Math.random;
  cam.x=cam.z=0;cam.yaw=rnd(0,6.28);cam.pitch=0;score=0;shots=hits=0;huntT=0;
- ammo=WP.mag;applyScope(WP);zoom=WP.zoom[0];WP.ec=WP.wcl=0;
+ ammo=WP.mag;applyScope(WP);zoom=WP.zoom[0];WP.ec=WP.wcl=0;slide.y=slide.p=pOff=0;
  wind={dir:rnd(0,6.28),spd:rnd(1,7)*DF().wind};setAir();
  for(const[t,n] of Object.entries(M.props))for(let i=0;i<n;i++){
   const near=t==='grass'?140:650,r=t==='grass'?rnd(4,near):rnd(15,near),a=rnd(0,6.28);
@@ -421,7 +425,7 @@ function tone(f1,f2,dur,type='sine',vol=.3,delay=0){const a=ac();if(!a)return;co
 /* ---------- UI ---------- */
 let toastT=0;function toast(m,sub=''){const e=$('#toast');e.innerHTML='';e.append(m);if(sub){const s=document.createElement('small');s.textContent=sub;e.append(s)}e.style.opacity=1;toastT=3.2}
 function hud(){$('#wn').textContent=WP.n;$('#am').innerHTML=Array.from({length:WP.mag},(_,i)=>`<i class="${i<ammo?'':'e'}"></i>`).join('');
- $('#st').textContent=(reloading>0?'يلقّم… ':'')+(WP.ec||WP.wcl?`برج ${turTxt()} `:'')+(sensor!=='none'&&sensor!=='gyro'?`[${{compass:'بوصلة',cam:'تسارع+كاميرا',accel:'تسارع'}[sensor]}] `:'')+(crouch?'منحنٍ ':'')+(scoped?`×${zoom.toFixed(1)}`:bino?'منظار ثنائي ×8':'');
+ $('#st').textContent=(reloading>0?'يلقّم… ':'')+(WP.ec||WP.wcl?`${turTxt()} `:'')+(sensor!=='none'&&sensor!=='gyro'?`[${{compass:'بوصلة',cam:'تسارع+كاميرا',accel:'تسارع'}[sensor]}] `:'')+(crouch?'منحنٍ ':'')+(scoped?`×${zoom.toFixed(1)}`:bino?'منظار ثنائي ×8':'');
  $('#sc').textContent=Math.round(score);const rel=((wind.dir-cam.yaw)/D2R+720)%360;
  $('#wd').textContent=`رياح ${wind.spd.toFixed(1)} م/ث ${'↑↗→↘↓↙←↖'[Math.round(rel/45)%8]}`;
  const m=Math.floor(huntT/60);$('#tm').textContent=`${m}:${String(Math.floor(huntT%60)).padStart(2,'0')} · إصابات ${hits}/${shots}`;
@@ -503,6 +507,7 @@ function update(dt){
  for(const a of ani)updAnimal(a,dt,noiseR,wv);
  socialUpdate(dt);
  if(M.range)rangeUpdate(dt);coachUpdate(dt);
+ turSlide(dt);
  if(turOpen&&(turT-=dt)<0){turT=.25;updTur()}
  demoTick(dt);
  {const dy=Math.atan2(Math.sin(cam.yaw-pYaw),Math.cos(cam.yaw-pYaw)),dp=cam.pitch-pPitch;pYaw=cam.yaw;pPitch=cam.pitch;
@@ -691,7 +696,7 @@ function drawScope(){const R=Math.min(W,H)*(S.rig==='scope'?.49:.44),x=W/2,y=H/2
  const t=rangeUnder();g.font='600 14px "IBM Plex Sans Arabic"';g.textAlign='center';g.fillStyle='#ffb08a';
  // landscape phones/desktop: the black margins beside the scope carry the data instead of covering the view
  const sw=(W-2*(rr.red?Math.min(W,H)*.5:R))/2,wide=sw>=150,PL=[],PR=[],RAW=[],out=(str,yy,right)=>{if(wide){(right?PR:PL).push(...str.split(/\s+·\s+/));RAW.push([str,yy,right])}else g.fillText(str,x,yy,W-16)};
- const parts=[`×${zoom.toFixed(1)}`,rr.n+(rr.mil&&!rr.ffp&&zoom<WP.zoom[1]-.05?` (الميل صحيح عند ×${WP.zoom[1]})`:'')];if(WP.ec||WP.wcl)parts.push(`برج ${turTxt()}`);if(t){parts.push(`${Math.round(t.d)}م`);if(Math.abs(t.ang)>.035)parts.push(`${t.ang>0?'صعودًا':'نزولًا'} ${Math.abs(t.ang/D2R).toFixed(0)}° · مكافئ ${Math.round(t.d*Math.cos(t.ang))}م`);const dm=(drop(WP,t.d)*Math.cos(t.ang)+SH(WP)-t.d*compAng(WP));if(AID())parts.push(`${dm>0?'سقوط':'ارتفاع'} ${Math.abs(dm*100|0)}سم`);if(t.a.v>2)parts.push(`تقدّم ${(t.a.v*tof(WP,t.d)).toFixed(1)}م`)}
+ const parts=[`×${zoom.toFixed(1)}`,rr.n+(rr.mil&&!rr.ffp&&zoom<WP.zoom[1]-.05?` (الميل صحيح عند ×${WP.zoom[1]})`:'')];if((WP.ec||WP.wcl)&&!turOpen)parts.push(`${turTxt()}`);if(t){parts.push(`${Math.round(t.d)}م`);if(Math.abs(t.ang)>.035)parts.push(`${t.ang>0?'صعودًا':'نزولًا'} ${Math.abs(t.ang/D2R).toFixed(0)}° · مكافئ ${Math.round(t.d*Math.cos(t.ang))}م`);const dm=(drop(WP,t.d)*Math.cos(t.ang)+SH(WP)-t.d*compAng(WP));if(AID())parts.push(`${dm>0?'سقوط':'ارتفاع'} ${Math.abs(dm*100|0)}سم`);if(t.a.v>2)parts.push(`تقدّم ${(t.a.v*tof(WP,t.d)).toFixed(1)}م`)}
  out(parts.join('  ·  '),y+R*.78,1);
  if(S.diff==='beg'&&t&&WP.cls!=='shot'){const P=impactAt(WP,VY,VP,t.d),q=proj(P.x,P.y,P.z);if(q){g.strokeStyle='#38d9ff';g.lineWidth=2;g.beginPath();g.arc(q.x,q.y,6,0,6.3);g.moveTo(q.x-10,q.y);g.lineTo(q.x-3,q.y);g.moveTo(q.x+3,q.y);g.lineTo(q.x+10,q.y);g.stroke()}}
  if(AID()&&t&&t.d>150&&WP.cls!=='shot'){const e=extraDrift(WP,VY,t.d),wd=windCross(VY)*(tof(WP,t.d)-t.d/WP.v0),cm=v=>`${Math.abs(v*100).toFixed(v*100>-10&&v*100<10?1:0)}سم ${v>=0?'يمين':'يسار'}`;
@@ -776,7 +781,7 @@ const input={mx:0,mz:0};
 function look(dx,dy){if(demo)return;if(gyroOn&&sensor!=='accel')return;if(sensor==='accel'){cam.yaw+=dx*.0022*S.sens*(curFov/baseFov);return}const k=.0022*S.sens*(curFov/baseFov);cam.yaw+=dx*k;cam.pitch=clamp(cam.pitch-dy*k,-1.2,1.2)}
 let drag=null;
 cv.addEventListener('pointerdown',e=>{ac();if(!running)return;
- if(e.pointerType==='mouse'){if(document.pointerLockElement!==cv&&cv.requestPointerLock){try{cv.requestPointerLock()}catch(_){}}if(e.button===0)fire();if(e.button===2)toggleScope();return}
+ if(e.pointerType==='mouse'){const back=turFree;turFree=false;if(document.pointerLockElement!==cv&&cv.requestPointerLock){try{cv.requestPointerLock()}catch(_){}}if(back)return;if(e.button===0)fire();if(e.button===2)toggleScope();return}
  if(S.trig.includes('tap')&&(S.rig==='scope'||S.rig==='rifle'||gyroOn)){fire();return}
  drag={id:e.pointerId,x:e.clientX,y:e.clientY}});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
@@ -787,6 +792,7 @@ cv.addEventListener('wheel',e=>{if(scoped){zoom=clamp(zoom*(e.deltaY<0?1.15:1/1.
 const keys={};
 addEventListener('keydown',e=>{ac();if(!running){return}const k=e.key.toLowerCase();keys[k]=1;
  if(k==='escape'){if($('#brief').style.display!=='none'){briefDone();return}openMenu();return}
+ if(turOpen){const tk={arrowup:'eu',arrowdown:'ed',arrowleft:'wl',arrowright:'wr'}[k];keys[k]=tk?0:keys[k];if(tk){e.preventDefault();turClick(tk);return}}
  if(k==='r')reload();else if(k==='t')dial();else if(k==='b')toggleBino();else if(k==='c')doCall();else if(k==='q')toggleScope();
  else if(k==='shift'){if(breathCD<=0)holding=true}else if(k==='control'){crouch=!crouch;hud()}
  else if(k===' '||k==='enter')fire();
@@ -813,23 +819,46 @@ function doCall(){if(M&&M.range){if(WP.cls==='shot')launchClay();else{for(const 
  toast(`نداء ${o.n}`,n?`${n} تستجيب…`:c==='duck'?'سرب يقترب':'لا طرائد في مدى السمع — تحرّك ثم نادِ مجددًا')}
 const btn=(id,f)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();ac();f(e)});
 let turOpen=false,turT=0,eye={x:0,y:0},pYaw=0,pPitch=0;
-function turTxt(){return `${WP.ec>0?'▲':WP.ec<0?'▼':''}${Math.abs(WP.ec)} · ${WP.wcl>0?'▶':WP.wcl<0?'◀':''}${Math.abs(WP.wcl)}`}
+function turTxt(){return `علوي ${WP.ec>0?'▲':WP.ec<0?'▼':''}${Math.abs(WP.ec)} · جانبي ${WP.wcl>0?'▶':WP.wcl<0?'◀':''}${Math.abs(WP.wcl)}`}
 function solveFor(L,ang){const c=WP.clk||.1,base=(drop(WP,WP.zero,1)+SH(WP))/WP.zero,wc=windCross(VY),aj=WP.sg?6.5e-5*wc*(WP.tw||1)*L:0,ex=extraDrift(WP,VY,L),wd=wc*(tof(WP,L)-L/(WP.v0+air.dv)),
  em=((drop(WP,L)*Math.cos(ang||0)+SH(WP))/L-base-(aj+ex.corV)/L)*1000,wm=-(wd+ex.h)/L*1000;return{L,em,wm,ec:Math.round(em/c),wcl:Math.round(wm/c)}}
 function solveTur(){const t=rangeUnder();return t&&WP.cls!=='shot'?Object.assign(solveFor(t.d,t.ang),{ang:t.ang}):null}
 function updTur(){if(!turOpen)return;const u=turUnit(WP),so=solveTur();
- $('#tE').textContent=`${WP.ec>0?'▲':WP.ec<0?'▼':''}${Math.abs(WP.ec)} نقرة (${turVal(WP,Math.abs(WP.ec))} ${u})`;
- $('#tW').textContent=`${WP.wcl>0?'▶':WP.wcl<0?'◀':''}${Math.abs(WP.wcl)} نقرة (${turVal(WP,Math.abs(WP.wcl))} ${u})`;
+ const row=(e,n,a,b)=>{e.innerHTML=`<big dir="ltr">${n>0?a:n<0?b:''} ${Math.abs(n)}</big><small>نقرة · ${turVal(WP,Math.abs(n))} ${u}</small>`};row($('#tE'),WP.ec,'▲','▼');
+ row($('#tW'),WP.wcl,'▶','◀');
+ strips();
  $('#tSol').textContent=!so?'وجّه المنظار إلى هدف لأقيس المسافة':S.diff==='pro'?`المسافة ${Math.round(so.L)}م${Math.abs(so.ang)>.035?` · ${Math.abs(so.ang/D2R).toFixed(0)}° ${so.ang>0?'صعودًا':'نزولًا'}`:''} — احسب النقرات بنفسك`:
   `الحل لـ ${Math.round(so.L)}م: ارتفاع ${so.ec>=0?'▲':'▼'}${Math.abs(so.ec)} · ريح ${so.wcl>=0?'▶':'◀'}${Math.abs(so.wcl)} نقرة`+(so.ec===WP.ec&&so.wcl===WP.wcl?' ✓':'');
  $('#tAp').style.display=S.diff==='beg'&&so?'':'none'}
-function dial(){if(SG()!=='scope'){toast(WP.cls==='shot'?'الشوزن بلا برج':'الفريضة والشعيرة بلا برج',WP.cls==='shot'?'صوّب بالسبطانة مباشرة':'ارفع الشعيرة فوق الهدف بقدر السقوط، أو ركّب منظارًا من الإعدادات');return}turOpen=!turOpen;$('#tur').style.display=turOpen?'block':'none';$('#bDial').classList.toggle('on',turOpen);
+// Turret strips, as seen from behind the rifle: the top drum turns sideways (counter-clockwise = up, so its near face runs right), the side drum turns up and down.
+const TPX=8,turFr={e:0,w:0};let turFree=false;
+function strips(){drum($('#tcE'),WP.ec+turFr.e,1);drum($('#tcW'),WP.wcl+turFr.w,0)}
+function drum(c,v,hz){const w=c.clientWidth,h=c.clientHeight,d=Math.min(2,devicePixelRatio||1);if(!w)return;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}
+ const q=c.getContext('2d'),L=hz?w:h,T=hz?h:w,big=WP.clk<.09?4:10;q.setTransform(d,0,0,d,0,0);const gr=hz?q.createLinearGradient(0,0,w,0):q.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#0b0908');gr.addColorStop(.5,'#4a4138');gr.addColorStop(1,'#0b0908');q.fillStyle=gr;q.fillRect(0,0,w,h);
+ q.textAlign='center';q.textBaseline='middle';q.font='600 12px monospace';
+ for(let n=Math.floor(v-L/2/TPX);n<=v+L/2/TPX+1;n++){const o=(v-n)*TPX,at=hz?L/2+o:L/2-o,maj=n%big===0,len=maj?.42:n%(big/2)===0?.32:.2;q.globalAlpha=Math.max(0,1-Math.pow(Math.abs(o)/(L/2),2));q.fillStyle=maj?'#fff':'#d8cbb8';
+  if(hz){q.fillRect(at-.75,h-T*len,1.5,T*len);if(maj)q.fillText(Math.abs(n/big),at,h*.32)}else{q.fillRect(0,at-.75,T*len,1.5);if(maj)q.fillText(Math.abs(n/big),w*.72,at)}}
+ q.globalAlpha=1;q.fillStyle='#ff5a1f';if(hz)q.fillRect(L/2-1,0,2,h);else q.fillRect(0,L/2-1,w,2)}
+for(const[id,ax,up,dn]of[['#tcE','e','eu','ed'],['#tcW','w','wr','wl']]){const c=$(id);let p=null;
+ const mv=e=>{if(!p||e.pointerId!==p.id)return;const v=ax==='e'?e.clientX:-e.clientY;turFr[ax]+=(v-p.v)/TPX;p.v=v;let n=0;while(turFr[ax]>=1&&n++<60){turFr[ax]--;turClick(up)}while(turFr[ax]<=-1&&n++<60){turFr[ax]++;turClick(dn)}strips()};
+ c.addEventListener('pointerdown',e=>{e.preventDefault();ac();p={id:e.pointerId,v:ax==='e'?e.clientX:-e.clientY};try{c.setPointerCapture(e.pointerId)}catch(_){}});c.addEventListener('pointermove',mv);
+ for(const v of['pointerup','pointercancel'])c.addEventListener(v,()=>{if(p){p=null;turFr[ax]=0;strips()}});
+ c.addEventListener('wheel',e=>{e.preventDefault();turClick(e.deltaY<0?up:dn)},{passive:false})}
+// A click moves the reticle, not the barrel: with the rifle held still the scene slides in the scope by the click value, and the shooter re-aims.
+const slide={y:0,p:0};let pOff=0;
+function turSlide(dt){if(!slide.y&&!slide.p)return;const a=Math.min(1,dt*14),end=Math.hypot(slide.y,slide.p)<1e-6,y=end?slide.y:slide.y*a,q=end?slide.p:slide.p*a;slide.y-=y;slide.p-=q;
+ cam.yaw+=y;cam.pitch=clamp(cam.pitch+q,-1.3,1.3);yaw0-=y;pitch0-=q;pOff+=q;pYaw+=y;pPitch+=q}
+function dial(){if(SG()!=='scope'){toast(WP.cls==='shot'?'الشوزن بلا برج':'الفريضة والشعيرة بلا برج',WP.cls==='shot'?'صوّب بالسبطانة مباشرة':'ارفع الشعيرة فوق الهدف بقدر السقوط، أو ركّب منظارًا من الإعدادات');return}turOpen=!turOpen;$('#tur').style.display=turOpen?'block':'none';$('#bDial').classList.toggle('on',turOpen);document.body.classList.toggle('turon',turOpen);turFr.e=turFr.w=0;
+ if(turOpen){$('#tur').style.width=clamp((W-Math.min(W,H)*.88)/2-22,206,270)+'px';if(document.pointerLockElement===cv){turFree=true;document.exitPointerLock()}}else turFree=false;
  if(turOpen)shoulder();updTur()}
-function turClick(k){const so=solveTur();
+function turClick(k){const so=solveTur(),e0=WP.ec,w0=WP.wcl;
  if(k==='eu')WP.ec=Math.min(WP.ec+1,400);else if(k==='ed')WP.ec=Math.max(WP.ec-1,-60);else if(k==='wr')WP.wcl=Math.min(WP.wcl+1,120);else if(k==='wl')WP.wcl=Math.max(WP.wcl-1,-120);
- else if(k==='z'){WP.ec=WP.wcl=0;toast(`البرجان على الصفر — التصفير الأساسي ${WP.zero}م`)}else if(k==='ap'&&so){WP.ec=so.ec;WP.wcl=so.wcl;toast(`طُبّق الحل لـ ${Math.round(so.L)}م`,'صوّب على المركز مباشرة')}
- tone(1700,1600,.015,'square',.07);updTur();hud()}
-$('#tur').addEventListener('pointerdown',e=>{e.stopPropagation();const b=e.target.closest('button');if(b){e.preventDefault();ac();turClick(b.dataset.t)}});
+ else if(k==='z'){WP.ec=WP.wcl=0;toast(`البرجان على الصفر — التصفير الأساسي ${WP.zero}م`)}else if(k==='ap'&&so){WP.ec=so.ec;WP.wcl=so.wcl;toast(`طُبّق الحل لـ ${Math.round(so.L)}م`,'انزلق المشهد بقدر النقرات، فأعد التصويب على المركز')}
+ {const c=(WP.clk||.1)/1000;slide.p-=(WP.ec-e0)*c;slide.y-=(WP.wcl-w0)*c}
+ tone(1700,1600,.015,'square',.07);if(navigator.vibrate)try{navigator.vibrate(6)}catch(_){}updTur();hud()}
+$('#tur').addEventListener('pointerdown',e=>{e.stopPropagation();const b=e.target.closest('button');if(b){e.preventDefault();ac();const k=b.dataset.t;turClick(k);turStop();if(/^(eu|ed|wl|wr)$/.test(k))turRep=setTimeout(()=>{turRep=setInterval(()=>turOpen?turClick(k):turStop(),70)},400)}});
+let turRep=0;function turStop(){clearTimeout(turRep);clearInterval(turRep);turRep=0}
+for(const v of['pointerup','pointercancel','blur'])addEventListener(v,turStop);
 btn('#fire',fire);btn('#bDial',dial);btn('#bScope',toggleScope);btn('#bRel',reload);btn('#bCall',doCall);
 btn('#bBino',toggleBino);
 btn('#bCrouch',()=>{crouch=!crouch;$('#bCrouch').classList.toggle('on',crouch);hud()});
@@ -861,7 +890,7 @@ function onOri(e){if(e.alpha==null||!gyroOn)return;const x=e.beta*D2R,y=e.alpha*
  rawYaw=Math.atan2(fx_,-fz);rawPitch=Math.asin(clamp(fy,-1,1));
  {const v=[1,0,0],jx=qw*v[0]+qy*v[2]-qz*v[1],jy=qw*v[1]+qz*v[0]-qx*v[2],jz=qw*v[2]+qx*v[1]-qy*v[0],jw=-qx*v[0]-qy*v[1]-qz*v[2],ry=jy*qw+jw*-qy+jz*-qx-jx*-qz;cant+=(Math.asin(clamp(-ry,-1,1))-cant)*.3}
  if(sYaw===null){sYaw=rawYaw;sPitch=rawPitch}if(alignTo!==null){yaw0=sYaw-alignTo;alignTo=null}const k=(scoped?.18:.35)*(sensor==='compass'?.4:1);let d=rawYaw-sYaw;d=Math.atan2(Math.sin(d),Math.cos(d));sYaw+=d*k;sPitch+=(rawPitch-sPitch)*k;
- cam.yaw=sYaw-yaw0;cam.pitch=clamp(sPitch,-1.3,1.3)}
+ cam.yaw=sYaw-yaw0;cam.pitch=clamp(sPitch+pOff,-1.3,1.3)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&gyroOn)alignTo=cam.yaw});
 function calibrate(){if(sensor==='gyro'||sensor==='compass')yaw0=sYaw||0;else pitch0=gP;toast('تم توسيط الميدان',sensor==='gyro'||sensor==='compass'?'الشاخص صار أمامك في اتجاه الجوال الحالي':'زاوية تركيب الجوال صارت الأفق')}
 /* Sensor fallback chain: 1 gyroscope-fused orientation, 2 magnetometer compass + accelerometer,
@@ -1330,7 +1359,7 @@ $('#menu').addEventListener('click',()=>setTimeout(updSum,0));
 updSum();
 
 /* ---------- MENU / LOOP ---------- */
-function openMenu(){$('#brief').style.display='none';if(demo){demo.stop=1;demo=null;document.body.classList.remove('demo');$('#demoBar').style.display='none';holding=false}turOpen=false;$('#tur').style.display='none';$('#bDial').classList.remove('on');if(running)endHunt();running=false;if(document.exitPointerLock)try{document.exitPointerLock()}catch(e){}$('#menu').style.display='grid';renderLic();renderCh();renderLessons();view('vHome')}
+function openMenu(){$('#brief').style.display='none';if(demo){demo.stop=1;demo=null;document.body.classList.remove('demo');$('#demoBar').style.display='none';holding=false}turOpen=false;$('#tur').style.display='none';document.body.classList.remove('turon');$('#bDial').classList.remove('on');if(running)endHunt();running=false;if(document.exitPointerLock)try{document.exitPointerLock()}catch(e){}$('#menu').style.display='grid';renderLic();renderCh();renderLessons();view('vHome')}
 let started=false,autoBoot=false;
 $('#go').onclick=async()=>{
  $('#brief').style.display='none';holdUntil=0;if(demo){demo.stop=1;demo=null;document.body.classList.remove('demo');$('#demoBar').style.display='none'}
