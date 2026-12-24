@@ -431,7 +431,8 @@ function fire(){if(demo&&!demo.firing)return;if($('#brief').style.display!=='non
   const sg=WP.pat||.008,th2=(h.dd/h.r)**2,lam=(WP.pelN||350)*Math.exp(-th2/(2*sg*sg))/(2*Math.PI*sg*sg)*Math.PI*(.054/h.r)**2*(h.r>WP.maxR*1.1?0:1);
   // inside the dense core (≥4 expected pellets) a clay never slips through a gap; chance only matters on the pattern's fringe
   if(lam>=4||Math.random()<1-Math.exp(-lam)*(1+lam))res.set(a,{n:Math.max(2,Math.round(lam)),zone:'body',r:h.r,P:h.P,off:h.off})}
- kick+=WP.rec*(scoped?.012:.01)*(S.rig==='rifle'||S.rig==='scope'?.25:1);if(scoped){eye.y-=.08*(WP.rec||1);eye.x+=rnd(-.05,.05)}
+ // muzzle rise of a well-held rifle: ~3 mil for .308 standing, less kneeling or rested, and it settles back on the aim point in well under a second
+ kick+=WP.rec*(scoped?.003:.004)*(crouch?.6:1)*(WP.cls==='air'?.25:1)*(S.rig==='rifle'||S.rig==='scope'?.25:1);if(scoped){eye.y-=.03*(WP.rec||1);eye.x+=rnd(-.02,.02)}
  // noise: everything within range reacts
  const loud=WP.cls==='air'?70:600;
  for(const a of ani){if(a.st==='dead'||res.has(a))continue;const d=Math.hypot(a.x-cam.x,a.z-cam.z);if(d<loud)startle(a,d<loud*.6)}
@@ -1338,7 +1339,7 @@ $('#envNote').textContent=inFrame?'أنت تعاين داخل إطار محمي:
 if(!inFrame&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 let last=performance.now();
 function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;
- if(running){kick*=Math.pow(.02,dt);pollPad();if(killcam){killcam.t+=dt;if(killcam.t>1.8)killcam=null}else update(dt);if(Math.random()<.1)hud()}
+ if(running){kick*=Math.pow(.002,dt);pollPad();if(killcam){killcam.t+=dt;if(killcam.t>1.8)killcam=null}else update(dt);if(Math.random()<.1)hud()}
  if(M)render();else{g.fillStyle='#231a12';g.fillRect(0,0,W,H)}
  requestAnimationFrame(loop)}
 window.__zinad={holdAng:r=>holdAng(r),rt:()=>RT(),probe(a,y,p){return hitTest(a,y,p,WP,1)},sync(){VY=cam.yaw+sway.x;VP=cam.pitch+sway.y+kick},aimExact(y,p){cam.yaw=y-sway.x;cam.pitch=p-sway.y-kick;VY=y;VP=p},get sensor(){return sensor},cam,setWind(s){wind.spd=s},get ani(){return ani},get score(){return score},get eye(){return eye},set eye(v){eye=v},get scoped(){return scoped},get WP(){return WP},S,solveAim,demoPoint,leadPoint,get killcam(){return killcam},get kick(){return kick},get lessonDone(){return lessonDone},startLesson,TRACKS,get curLesson(){return curLesson},get ammo(){return ammo},get reloading(){return reloading},set holding(v){holding=v},get demo(){return demo},get LS(){return LS},get hits(){return hits},get shots(){return shots}};
