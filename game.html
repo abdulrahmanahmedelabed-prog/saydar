@@ -159,7 +159,11 @@ input[type=text],select{min-height:44px;font:16px "IBM Plex Sans Arabic",sans-se
     <label class="sw"><span id="shL">ارتفاع المنظار عن السبطانة</span> <input type="range" id="oSh" min="1" max="10" step="0.5"> <b id="shV"></b></label>
     <label class="sw"><span id="scL">نوع المنظار</span> <select id="oScope"></select></label>
     <p class="note" id="scN" style="margin:0"></p>
+    <label class="sw"><span id="bkL">كابح الفوهة</span> <select id="oBrake"></select></label>
+    <p class="note" id="bkN" style="margin:0"></p>
     <label class="sw"><input type="checkbox" id="oSway" checked> اهتزاز اليد والتنفس عند التصويب (حبس النفس يثبّته)</label>
+    <label class="sw"><input type="checkbox" id="oRecM"> ارتداد مقاس (بندقية مسنودة بلا كابح فوهة)</label>
+    <p class="note" style="margin:0;flex-basis:100%">الأساسي ارتداد خفيف. المقاس يرفع الترباس ‎.308 بمقدار 7.9 ميل، وبقية الأسلحة تُقدَّر نسبةً إليه من سرعة ارتدادها.</p>
     <label class="sw"><input type="checkbox" id="oDemo" checked> المدرّب يطبّق كل تمرين أمامك أولًا</label>
     <label class="sw"><input type="checkbox" id="oMount"> تركيب منظار على بندقية الفريضة والشعيرة (رافعة ‎.30-30) — بتمرين مستقل</label>
     <label class="sw"><input type="checkbox" id="oAid"> مساعد رؤية الطرائد البعيدة (تدريب)</label>
@@ -192,15 +196,15 @@ const store={get(k,d){try{const v=localStorage.getItem('zinad.'+k);return v?JSON
 
 /* ---------- DATA ---------- */
 const WEAPONS=[
- {id:'bolt',n:'ترباس ‎.308',d:'متعددة الاستخدام حتى 400م',cls:'rifle',v0:820,k:.00085,zero:100,mag:5,rel:1.6,zoom:[3,12],rec:1,maxR:400,cyc:1.1,sg:1.6,tw:1},
- {id:'mag',n:'ماغنوم ‎.300',d:'للمسافات البعيدة حتى 650م',cls:'rifle',v0:900,k:.0006,zero:200,mag:3,rel:2,zoom:[5,25],rec:1.4,maxR:650,cyc:1.3,bdc:1,sg:1.8,tw:1},
- {id:'lever',n:'رافعة ‎.30-30',d:'غابات ومسافات قصيرة',cls:'rifle',v0:720,k:.0012,zero:100,mag:6,rel:1.2,zoom:[1,1],rec:.9,maxR:200,cyc:.7,sg:1.3,tw:1,sight:'iron'},
- {id:'lever_s',n:'رافعة ‎.30-30 + منظار',d:'تمرين مستقل: منظار مركّب على الرافعة',cls:'rifle',v0:720,k:.0012,zero:100,mag:6,rel:1.2,zoom:[1,4],rec:.9,maxR:200,cyc:.7,sg:1.3,tw:1,mount:1},
- {id:'pcp',n:'هوائية PCP ‎.22',d:'أرانب وطيور صغيرة حتى 55م',cls:'air',v0:280,k:.002,zero:35,mag:10,rel:1.4,zoom:[4,16],rec:.15,maxR:55,cyc:.5},
- {id:'semi',n:'شوزن نصف آلي 12',d:'طيور طائرة — 4 طلقات',cls:'shot',v0:400,k:.006,zero:30,mag:4,rel:2.4,zoom:[1,1],rec:1.2,pel:14,pelN:350,pat:.0088,sight:'bead',spr:.024,maxR:45,cyc:.2},
- {id:'ou',n:'شوزن فوق-تحت 12',d:'خنق أضيق — طلقتان',cls:'shot',v0:410,k:.006,zero:35,mag:2,rel:1.7,zoom:[1,1],rec:1.1,pel:12,pelN:350,pat:.0068,sight:'bead',spr:.016,maxR:50,cyc:.15},
- {id:'lapua',n:'ماغنوم ‎.338 لابوا',d:'للطرائد الكبيرة على مسافات بعيدة حتى 600م — وتدريب على الصفائح حتى 1500م',cls:'rifle',v0:905,k:.00045,zero:200,mag:5,rel:2.2,zoom:[5,25],rec:1.7,maxR:600,cyc:1.4,bdc:1,sg:1.9,tw:1},
- {id:'svd',n:'نصف آلي ‎7.62×54R (نمط SVD)',d:'صحراوية للطرائد السريعة والبعيدة — شبكة حتى 1000م',cls:'rifle',v0:830,k:.0008,zero:100,mag:10,rel:2,zoom:[4,12],rec:1.1,maxR:600,cyc:.25,bdc:1,sg:1.5,tw:1}
+ {id:'bolt',rv:1,n:'ترباس ‎.308',d:'متعددة الاستخدام حتى 400م',cls:'rifle',v0:820,k:.00085,zero:100,mag:5,rel:1.6,zoom:[3,12],rec:1,maxR:400,cyc:1.1,sg:1.6,tw:1},
+ {id:'mag',rv:1.2,n:'ماغنوم ‎.300',d:'للمسافات البعيدة حتى 650م',cls:'rifle',v0:900,k:.0006,zero:200,mag:3,rel:2,zoom:[5,25],rec:1.4,maxR:650,cyc:1.3,bdc:1,sg:1.8,tw:1},
+ {id:'lever',rv:0.81,n:'رافعة ‎.30-30',d:'غابات ومسافات قصيرة',cls:'rifle',v0:720,k:.0012,zero:100,mag:6,rel:1.2,zoom:[1,1],rec:.9,maxR:200,cyc:.7,sg:1.3,tw:1,sight:'iron'},
+ {id:'lever_s',rv:0.81,n:'رافعة ‎.30-30 + منظار',d:'تمرين مستقل: منظار مركّب على الرافعة',cls:'rifle',v0:720,k:.0012,zero:100,mag:6,rel:1.2,zoom:[1,4],rec:.9,maxR:200,cyc:.7,sg:1.3,tw:1,mount:1},
+ {id:'pcp',rv:0.04,n:'هوائية PCP ‎.22',d:'أرانب وطيور صغيرة حتى 55م',cls:'air',v0:280,k:.002,zero:35,mag:10,rel:1.4,zoom:[4,16],rec:.15,maxR:55,cyc:.5},
+ {id:'semi',rv:1.2,n:'شوزن نصف آلي 12',d:'طيور طائرة — 4 طلقات',cls:'shot',v0:400,k:.006,zero:30,mag:4,rel:2.4,zoom:[1,1],rec:1.2,pel:14,pelN:350,pat:.0088,sight:'bead',spr:.024,maxR:45,cyc:.2},
+ {id:'ou',rv:1.2,n:'شوزن فوق-تحت 12',d:'خنق أضيق — طلقتان',cls:'shot',v0:410,k:.006,zero:35,mag:2,rel:1.7,zoom:[1,1],rec:1.1,pel:12,pelN:350,pat:.0068,sight:'bead',spr:.016,maxR:50,cyc:.15},
+ {id:'lapua',rv:1.36,n:'ماغنوم ‎.338 لابوا',d:'للطرائد الكبيرة على مسافات بعيدة حتى 600م — وتدريب على الصفائح حتى 1500م',cls:'rifle',v0:905,k:.00045,zero:200,mag:5,rel:2.2,zoom:[5,25],rec:1.7,maxR:600,cyc:1.4,bdc:1,sg:1.9,tw:1},
+ {id:'svd',rv:0.83,n:'نصف آلي ‎7.62×54R (نمط SVD)',d:'صحراوية للطرائد السريعة والبعيدة — شبكة حتى 1000م',cls:'rifle',v0:830,k:.0008,zero:100,mag:10,rel:2,zoom:[4,12],rec:1.1,maxR:600,cyc:.25,bdc:1,sg:1.5,tw:1,kr:.83}
 ];
 // Sight/reticle catalogue: old and modern sights each weapon really used. Visual + zoom only; ballistics stay the same.
 const RET={
@@ -221,6 +225,19 @@ const SCOPES={bolt:['mil','duplex','cross','g4','tree','bdc'],mag:['bdc','tree',
  pcp:['mil','tree','duplex','red'],semi:['bead','fiber','rdot'],ou:['bead','fiber','rdot'],lapua:['bdc','tree','mil'],svd:['pso','bdc','tree']};
 function RT(w){w=w||WP;const o=SCOPES[w.id]||['mil'],k=(S.scope||{})[w.id];return o.includes(k)?k:o[0]}
 const RTo=w=>RET[RT(w)];
+// Muzzle devices. k = muzzle displacement relative to a bare muzzle, negative = pushed below the aim point.
+// Measured (PrecisionRifleBlog 2015, one 6XC rifle, bare = 27 MOA): tank brake 2 down, radial 7 and 9 down, chambered side-port 11 up.
+// Shotgun porting is an estimate: published claims run from 10% to 50% less rise, so 30% is used. loud: gas vented towards the shooter (estimate).
+const BRAKES={none:{n:'بلا كابح',e:'فوهة عارية',k:1},
+ radial:{n:'كابح شعاعي (ثقوب حول الفوهة)',e:'يقلّل حركة الفوهة 70%، وقد يدفعها قليلًا إلى أسفل · أعلى صوتًا',k:-.3,loud:1},
+ side:{n:'كابح بغرف جانبية',e:'يقلّل صعود الفوهة 59% · أعلى صوتًا',k:.41,loud:1},
+ tank:{n:'كابح كبير متعدد الغرف (نمط الدبابة)',e:'يكاد يثبّت الفوهة: يقلّل حركتها 93% · أعلى صوتًا',k:-.07,loud:1},
+ slot:{n:'مشتّت لهب مشقوق (الأصلي)',e:'لإخفاء الوهج لا لتقليل الارتداد',k:1},
+ port:{n:'فتحات أعلى السبطانة',e:'تقلّل الصعود نحو 30% (تقدير) · أعلى صوتًا',k:.7,loud:1},
+ strip:{n:'نازع الهواء',e:'لترتيب الهواء خلف الحبّة؛ الهوائية لا تحتاج كابحًا، ولا أثر له على الارتداد هنا',k:1}};
+const BRK={bolt:['none','radial','side'],mag:['none','side','radial'],lapua:['none','tank','side'],svd:['slot','side'],lever:['none','radial'],lever_s:['none','radial'],semi:['none','port'],ou:['none','port'],pcp:['none','strip']};
+function BKk(w){const o=BRK[w.id]||['none'],k=(S.brk||{})[w.id];return o.includes(k)?k:o[0]}
+const BK=w=>BRAKES[BKk(w)];
 function applyScope(w){w.zoom0=w.zoom0||w.zoom.slice();const r=RTo(w);w.zoom=(r.z&&w.zoom0[1]>1?r.z:w.zoom0).slice();if(typeof zoom==='number'&&w===WP)zoom=clamp(zoom,w.zoom[0],w.zoom[1])}
 const W_OK={rifle:['big','med','small'],air:['small','bird'],shot:['small','bird']};
 // cls: big/med/small (ground) or bird. shape: q(quadruped) h(hare) b(bird)
@@ -278,9 +295,12 @@ $('#trigSel').innerHTML=Object.entries(TRIG).map(([k,n])=>`<label class="sw"><in
 $('#oBism').checked=S.bism;$('#oCoach').checked=S.coach!==false;$('#oVoice').checked=!!S.voice;$('#oReal').checked=S.real!==false;$('#oAid').checked=!!S.aid;$('#oMount').checked=!!S.mount;$('#oDemo').checked=S.demo!==false;$('#oDemo').onchange=()=>{S.demo=$('#oDemo').checked;store.set('set',S)};$('#oAuto').checked=S.autoStart!==false;$('#oAuto').onchange=()=>{S.autoStart=S.autoNext=$('#oAuto').checked;store.set('set',S)};
 const scUI=()=>{const w=WEAPONS.find(x=>x.id===S.w)||WEAPONS[0],cur=RT(w);$('#scL').textContent=`${w.sight==='iron'?'نوع التصويبة':w.sight==='bead'?'نوع الخرزة':'نوع المنظار'} · ${w.n}`;
  $('#oScope').innerHTML=(SCOPES[w.id]||[]).map(k=>`<option value="${k}"${k===cur?' selected':''}>${RET[k].n}</option>`).join('');const r=RET[cur];$('#scN').textContent=r.e+(r.z?` · تكبير ${r.z[0]===r.z[1]?r.z[0]+'×':r.z.join('–')+'×'}`:` · تكبير ${(w.zoom0||w.zoom).join('–')}×`.replace(' · تكبير 1–1×',''))};
+const bkUI=()=>{const w=WEAPONS.find(x=>x.id===S.w)||WEAPONS[0],cur=BKk(w);$('#bkL').textContent=`كابح الفوهة · ${w.n}`;$('#oBrake').innerHTML=BRK[w.id].map(k=>`<option value="${k}"${k===cur?' selected':''}>${BRAKES[k].n}</option>`).join('');$('#bkN').textContent=BRAKES[cur].e};
+$('#oBrake').onchange=()=>{S.brk=S.brk||{};S.brk[S.w]=$('#oBrake').value;store.set('set',S);bkUI()};
 $('#oScope').onchange=()=>{S.scope=S.scope||{};S.scope[S.w]=$('#oScope').value;store.set('set',S);const w=WEAPONS.find(x=>x.id===S.w);if(w)applyScope(w);scUI()};
+$('#oRecM').checked=!!S.recM;$('#oRecM').onchange=()=>{S.recM=$('#oRecM').checked;store.set('set',S)};
 $('#oSway').checked=S.sway!==false;$('#oSway').onchange=()=>{S.sway=$('#oSway').checked;store.set('set',S)};
-const shUI=()=>{scUI();const w=WEAPONS.find(x=>x.id===S.w)||WEAPONS[0],v=SH(w)*100;$('#shL').textContent=`ارتفاع ${w.sight==='iron'?'الشعيرة':w.sight==='bead'?'الخرزة':'المنظار'} عن السبطانة · ${w.n}`;$('#oSh').value=v;$('#shV').textContent=`${v.toFixed(1)} سم${(S.shw||{})[w.id]>0?'':' (افتراضي)'}`};
+const shUI=()=>{scUI();bkUI();const w=WEAPONS.find(x=>x.id===S.w)||WEAPONS[0],v=SH(w)*100;$('#shL').textContent=`ارتفاع ${w.sight==='iron'?'الشعيرة':w.sight==='bead'?'الخرزة':'المنظار'} عن السبطانة · ${w.n}`;$('#oSh').value=v;$('#shV').textContent=`${v.toFixed(1)} سم${(S.shw||{})[w.id]>0?'':' (افتراضي)'}`};
 $('#oSh').oninput=()=>{S.shw=S.shw||{};S.shw[S.w]=+$('#oSh').value;store.set('set',S);shUI()};$('#wSel').addEventListener('click',()=>setTimeout(shUI));setTimeout(shUI);$('#oMount').onchange=()=>{S.mount=$('#oMount').checked;if(!S.mount){if(S.w==='lever_s')S.w='lever';if(S.acw==='lever_s')S.acw='lever'}else S.acw='lever_s';store.set('set',S);refreshSel();renderLessons();updSum();toast(S.mount?'رُكّب منظار على الرافعة':'أُزيل المنظار — فريضة وشعيرة',S.mount?'سلاح جديد «رافعة + منظار» بمسار تدريب مستقل في الأكاديمية':'')};$('#oCam').checked=S.cam;$('#oSnd').checked=S.snd;$('#oSens').value=S.sens;$('#oLat').value=S.lat;const latTxt=()=>{const v=+$('#oLat').value;$('#latV').textContent=`${Math.abs(v)}° ${v>=0?'شمالًا':'جنوبًا'}`};$('#oLat').oninput=latTxt;latTxt();
 
 /* ---------- STATE ---------- */
@@ -391,7 +411,7 @@ function boom(w){const a=ac();if(!a)return;const t=a.currentTime,cls=w.cls,R=w.r
  const nz=(type,f0,f1,vol,dur,dt=0)=>{const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=noiseBuf;s.loop=true;f.type=type;f.frequency.setValueAtTime(f0,t+dt);if(f1)f.frequency.exponentialRampToValueAtTime(f1,t+dt+dur);
   g.gain.setValueAtTime(vol,t+dt);g.gain.exponentialRampToValueAtTime(.001,t+dt+dur);s.connect(f).connect(g).connect(out);s.start(t+dt);s.stop(t+dt+dur+.05)};
  if(cls==='air'){nz('lowpass',4200,600,.16,.22);nz('bandpass',2600,0,.05,.35,.02);return}
- const f0=cls==='shot'?1250:clamp(3300-850*R,1500,3000),vol=clamp(.6+.35*R,.6,1.3),dur=cls==='shot'?.9:.55+.4*R;
+ const f0=cls==='shot'?1250:clamp(3300-850*R,1500,3000),vol=clamp(.6+.35*R,.6,1.3)*(BK(w).loud?1.15:1),dur=cls==='shot'?.9:.55+.4*R;
  nz('lowpass',f0,90,vol,dur);
  if(cls==='rifle'&&w.v0>360)nz('highpass',3000,0,.45*Math.min(1,(w.v0-340)/500),.012);
  const E={mount:[[.9,.3],[1.7,.18],[2.6,.09]],forest:[[.1,.16],[.22,.1],[.38,.06]],range:[[.15,.18],[.4,.07]],desert:[[1.4,.05]],wet:[[1.2,.04]]}[S.map]||[];
@@ -432,7 +452,9 @@ function fire(){if(demo&&!demo.firing)return;if($('#brief').style.display!=='non
   // inside the dense core (≥4 expected pellets) a clay never slips through a gap; chance only matters on the pattern's fringe
   if(lam>=4||Math.random()<1-Math.exp(-lam)*(1+lam))res.set(a,{n:Math.max(2,Math.round(lam)),zone:'body',r:h.r,P:h.P,off:h.off})}
  // muzzle rise of a well-held rifle: ~3 mil for .308 standing, less kneeling or rested, and it settles back on the aim point in well under a second
- kick+=WP.rec*(scoped?.003:.004)*(crouch?.6:1)*(WP.cls==='air'?.25:1)*(S.rig==='rifle'||S.rig==='scope'?.25:1);if(scoped){eye.y-=.03*(WP.rec||1);eye.x+=rnd(-.02,.02)}
+ // Optional "measured" recoil: a rested rifle without a brake rose 27 MOA = 7.9 mil (laser + 240 fps, PrecisionRifleBlog 2015, 6XC); used here for .308,
+ // other guns scaled by free recoil velocity (.308 11.7 fps, .300 WM 14.0, .338 LM 15.9, .30-30 9.5, 7.62x54R 9.7 — chuckhawks.com; 12 ga 14.0 from 23 ft-lb at 7.5 lb)
+ kick+=BK(WP).k*(S.recM?WP.rv*.0079:(WP.kr||WP.rec)*(scoped?.003:.004)*(crouch?.6:1)*(WP.cls==='air'?.25:1))*(S.rig==='rifle'||S.rig==='scope'?.25:1);if(scoped){eye.y-=.03*(WP.kr||WP.rec||1)*BK(WP).k;eye.x+=rnd(-.02,.02)}
  // noise: everything within range reacts
  const loud=WP.cls==='air'?70:600;
  for(const a of ani){if(a.st==='dead'||res.has(a))continue;const d=Math.hypot(a.x-cam.x,a.z-cam.z);if(d<loud)startle(a,d<loud*.6)}
@@ -1342,7 +1364,7 @@ function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;
  if(running){kick*=Math.pow(.002,dt);pollPad();if(killcam){killcam.t+=dt;if(killcam.t>1.8)killcam=null}else update(dt);if(Math.random()<.1)hud()}
  if(M)render();else{g.fillStyle='#231a12';g.fillRect(0,0,W,H)}
  requestAnimationFrame(loop)}
-window.__zinad={holdAng:r=>holdAng(r),rt:()=>RT(),probe(a,y,p){return hitTest(a,y,p,WP,1)},sync(){VY=cam.yaw+sway.x;VP=cam.pitch+sway.y+kick},aimExact(y,p){cam.yaw=y-sway.x;cam.pitch=p-sway.y-kick;VY=y;VP=p},get sensor(){return sensor},cam,setWind(s){wind.spd=s},get ani(){return ani},get score(){return score},get eye(){return eye},set eye(v){eye=v},get scoped(){return scoped},get WP(){return WP},S,solveAim,demoPoint,leadPoint,get killcam(){return killcam},get kick(){return kick},get lessonDone(){return lessonDone},startLesson,TRACKS,get curLesson(){return curLesson},get ammo(){return ammo},get reloading(){return reloading},set holding(v){holding=v},get demo(){return demo},get LS(){return LS},get hits(){return hits},get shots(){return shots}};
+window.__zinad={holdAng:r=>holdAng(r),rt:()=>RT(),bk:()=>BKk(WP),probe(a,y,p){return hitTest(a,y,p,WP,1)},sync(){VY=cam.yaw+sway.x;VP=cam.pitch+sway.y+kick},aimExact(y,p){cam.yaw=y-sway.x;cam.pitch=p-sway.y-kick;VY=y;VP=p},get sensor(){return sensor},cam,setWind(s){wind.spd=s},get ani(){return ani},get score(){return score},get eye(){return eye},set eye(v){eye=v},get scoped(){return scoped},get WP(){return WP},S,solveAim,demoPoint,leadPoint,get killcam(){return killcam},get kick(){return kick},get lessonDone(){return lessonDone},startLesson,TRACKS,get curLesson(){return curLesson},get ammo(){return ammo},get reloading(){return reloading},set holding(v){holding=v},get demo(){return demo},get LS(){return LS},get hits(){return hits},get shots(){return shots}};
 gen();requestAnimationFrame(loop);
 // Open straight onto the range, on the next paper target of the chosen weapon's first stage.
 if(S.autoStart!==false){const id=WV().some(w=>w.id===S.w)?S.w:'bolt',pr=acad(),L=TRACKS[id].flat().find(L=>lessonOpen(L,pr)&&!((pr[L.id]||{}).s))||TRACKS[id][0][0];autoBoot=true;setTimeout(()=>startLesson(L),60)}

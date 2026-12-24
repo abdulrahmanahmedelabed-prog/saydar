@@ -1,3 +1,4 @@
+// Env: ERR=0 perfect shooter, SCOPE=<sight>, RECM=1 measured recoil, BRAKE=bolt:side,mag:radial, JSONL=<file>
 // Usage: node tools/robot-shooter.js bolt,mag beg|mid|pro [lesson-id,...]   (needs Playwright; opens game.html next to this folder)
 // Skilled robot shooter: plays every academy lesson with small human errors and reports stars per lesson.
 const {chromium,devices}=require('playwright');
@@ -9,8 +10,8 @@ const gauss=()=>ERR*_g();const _g=()=>{let u=0,v=0;while(!u)u=Math.random();whil
 (async()=>{const b=await chromium.launch();
 await Promise.all(WEAP.map(async w=>{const ctx=await b.newContext({...devices['Pixel 7 landscape']});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message.slice(0,160)));
  await p.goto('file://'+require('path').resolve(__dirname,'../game.html'));
- await p.evaluate(([w,DIFF,process_scope])=>{const pr={};for(let t=0;t<3;t++)for(let i=0;i<12;i++)pr[`${w}-${t}-${i}`]={s:0,xp:0};for(let t=0;t<2;t++)for(let i=0;i<12;i++)pr[`${w}-${t}-${i}`]={s:1,xp:1};localStorage.setItem('zinad.acad',JSON.stringify(pr));
-  localStorage.setItem('zinad.set',JSON.stringify({autoStart:false,autoNext:false,demo:false,rig:'hand',voice:false,diff:DIFF,cam:false,mount:w==='lever_s',w,scope:process_scope?{[w]:process_scope}:undefined}))},[w,DIFF,process.env.SCOPE||'']);
+ await p.evaluate(([w,DIFF,process_scope,recM,brake])=>{const pr={};for(let t=0;t<3;t++)for(let i=0;i<12;i++)pr[`${w}-${t}-${i}`]={s:0,xp:0};for(let t=0;t<2;t++)for(let i=0;i<12;i++)pr[`${w}-${t}-${i}`]={s:1,xp:1};localStorage.setItem('zinad.acad',JSON.stringify(pr));
+  localStorage.setItem('zinad.set',JSON.stringify({autoStart:false,autoNext:false,demo:false,rig:'hand',voice:false,diff:DIFF,cam:false,mount:w==='lever_s',w,scope:process_scope?{[w]:process_scope}:undefined,recM,brk:brake?{[w]:brake}:undefined}))},[w,DIFF,process.env.SCOPE||'',!!process.env.RECM,(process.env.BRAKE||'').split(',').map(x=>x.split(':')).filter(x=>x[0]===w).map(x=>x[1])[0]||'']);
  await p.reload();await p.waitForTimeout(600);
  const ids=await p.evaluate(w=>window.__zinad.TRACKS[w].flat().map(L=>L.id+'|'+L.t+'|'+L.n+'|'+L.m+'|'+L.st.join('/')),w);const out=[];
  for(const row of ids){const [id,t,n,m,st]=row.split('|');if(ONLY&&!ONLY.split(',').includes(id))continue;
@@ -36,5 +37,5 @@ await Promise.all(WEAP.map(async w=>{const ctx=await b.newContext({...devices['P
   const v=+((r.toast.match(/(?:★|☆)+[^|]*\| *([\d.]+)/)||[])[1]);if(process.env.JSONL)require('fs').appendFileSync(process.env.JSONL,JSON.stringify({id,v,s:r.s,st,off})+'\n');
   out.push(`${id.padEnd(12)} ${'★'.repeat(r.s)}${'☆'.repeat(3-r.s)} ${t} [${m} ${st} n${n}] → ${r.toast}${offs}`);
   await p.evaluate(()=>{if(document.querySelector('#menu').style.display!=='none')return;document.querySelector('#bMenu').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))});await p.waitForTimeout(300)}
- console.log(`\n===== ${w} (${DIFF}) sight=${await p.evaluate(()=>window.__zinad.rt())}\n`+out.join('\n')+(errs.length?'\nERR '+errs.join(' ; '):''));await ctx.close()}));
+ console.log(`\n===== ${w} (${DIFF}) sight=${await p.evaluate(()=>window.__zinad.rt())} brake=${await p.evaluate(()=>window.__zinad.bk())}\n`+out.join('\n')+(errs.length?'\nERR '+errs.join(' ; '):''));await ctx.close()}));
 await b.close()})();
