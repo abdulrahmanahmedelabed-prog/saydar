@@ -3,7 +3,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="1.2.0">
+<meta name="app-version" content="1.2.1">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>صَيْدَر — ساحة الصيد</title>
 <meta name="claude:search" content="لعبة محاكاة صيد ببنادق الصيد لطرائد حلال: غزلان ووعول وأيائل وأرانب وبط وحجل في صحراء وجبال وغابة ومستنقع. تصويب بمنظار مع سقوط الرصاصة والرياح وحبس النفس ونداء الطرائد ومنظار ثنائي وسجل صيد. تعمل بالفأرة أو اللمس أو الجيروسكوب مع وضع تركيب الجوال على منظار أو بندقية محاكاة ووضع كاميرا للواقع المعزز. Hunting simulator, sniper scope game.">
@@ -49,8 +49,11 @@ button.on{background:var(--or);color:#1a120b;border-color:var(--or)}
 #brief ul{margin:8px 0 10px;padding-inline-start:20px}#brief li{margin:3px 0}#brief li strong{color:#ffb08a}
 #brOk{width:100%;padding:11px;border:0;border-radius:12px;background:#ff5a1f;color:#231a12;font:700 16px 'IBM Plex Sans Arabic',sans-serif;cursor:pointer}
 @media(max-height:520px){#brief{font-size:13px;padding:8px 14px;line-height:1.45;width:min(640px,94vw);max-height:94vh}#brief .bh svg{width:32px;height:32px}#brief ul{margin:4px 0 6px}#brief b{font-size:18px}#brOk{padding:8px}}
-#demoBar{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:8;display:none;align-items:center;gap:12px;background:#ff5a1f;color:#231a12;border-radius:999px;padding:6px 8px 6px 16px;font:700 14px 'IBM Plex Sans Arabic',sans-serif;box-shadow:0 6px 20px #0008}
+#demoBar{pointer-events:none;position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:8;display:none;align-items:center;gap:12px;background:#ff5a1f;color:#231a12;border-radius:999px;padding:6px 8px 6px 16px;font:700 14px 'IBM Plex Sans Arabic',sans-serif;box-shadow:0 6px 20px #0008}
 #demoSkip{border:0;border-radius:999px;background:#231a12;color:#f3ead6;padding:6px 14px;font:600 13px 'IBM Plex Sans Arabic',sans-serif;cursor:pointer}
+#demoSkip{pointer-events:auto}
+body[data-rig=scope] .hud,body[data-rig=scope] #coach,body[data-rig=scope] #toast,body[data-rig=scope] #demoBar,body[data-rig=scope] #brief,body[data-rig=scope] #fire,body[data-rig=scope] #stick,body[data-rig=scope] #party,body[data-rig=scope] #tur,body[data-rig=scope] .ctl button:not(#bMenu){display:none!important}body[data-rig=scope] #bMenu{opacity:.3}body.demo .ctl{z-index:9}
+@media(max-height:520px){#demoBar{bottom:auto;top:40px;padding:3px 6px 3px 12px;font-size:12px}#demoBar .dt{max-width:46vw}body.demo #coach{margin-top:26px}}
 body.demo #coach{border-color:#ff5a1f;font-size:16px;max-width:min(680px,86vw)}
 #coach svg{flex:none;width:38px;height:38px}#coach b{display:block;color:#ff8a5c;font-size:12px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin-top:18px}.tile{min-height:104px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;padding:16px 18px;font-size:19px;text-align:start}.tile small{font-size:13px;font-weight:400;opacity:.85;line-height:1.5}
@@ -119,7 +122,15 @@ input[type=text],select{min-height:44px;font:16px "IBM Plex Sans Arabic",sans-se
 <div id="menu"><div class="card">
   <button id="mX" aria-label="إغلاق القائمة والعودة للصيد" title="العودة للصيد (Esc)">✕</button>
   <h1>صَيْدَر <span>·</span> ساحة الصيد</h1>
-  <p class="note" style="margin:6px 0 0">طرائد حلال فقط · مقذوفات واقعية · رياح ورائحة · منظار حقيقي. <a href="index.html">صفحة البرنامج</a> · الإصدار 1.0.0 · <a href="https://github.com/abdulrahmanahmedelabed-prog/saydar" target="_blank" rel="noopener">مفتوح المصدر (AGPL-3.0)</a></p>
+  <p class="note" style="margin:6px 0 0">طرائد حلال فقط · مقذوفات واقعية · رياح ورائحة · منظار حقيقي. <a href="index.html">صفحة البرنامج</a> · الإصدار <span id="appVer"></span> · <a href="https://github.com/abdulrahmanahmedelabed-prog/saydar" target="_blank" rel="noopener">مفتوح المصدر (AGPL-3.0)</a></p>
+  <div class="view" id="vFirst" hidden>
+   <h2>أهلًا بك في صَيْدَر</h2><p class="note" style="margin:0 0 6px">اختر طريقة لعبك قبل أن تبدأ. تستطيع تغييرها لاحقًا من «الإعدادات».</p>
+   <h3>كيف تصوّب؟</h3><div class="row" id="fRig"></div>
+   <h3>المستوى</h3><div class="row" id="fDiff"></div>
+   <h3>بأي سلاح تبدأ؟</h3><div class="row" id="fW"></div>
+   <h3>المدرّب والبدء</h3><div class="row"><label class="sw"><input type="checkbox" id="fDemo" checked> المدرّب يطبّق كل تمرين أمامك أولًا</label><label class="sw"><input type="checkbox" id="fAuto" checked> في المرات القادمة افتح مباشرة على التمرين التالي</label></div>
+   <div class="row" style="margin-top:14px"><button id="fGo" class="on" style="flex:2;min-height:54px;font-size:18px">ابدأ أول تمرين</button><button id="fMenu" style="flex:1">إلى القائمة</button></div>
+  </div>
   <div class="view" id="vHome">
    <div class="tiles">
     <button class="tile on" id="tHunt"><b>الصيد الحر</b><small id="sumL"></small></button>
@@ -649,9 +660,9 @@ function drawAnimal(a,q){if(a.o.s==='t')return drawTarget(a,q);if(a.o.s==='c')re
  g.scale(s*fxE*dir,s);
  if(o.s==='q')quad(a,o);else if(o.s==='h')hare(a,o);else bird(a,o,s);
  g.restore();
- if(S.aid&&AID()&&((bino&&BN().info==='all')||scoped)&&a.st!=='dead'&&s*o.len<40){const hw=Math.max(10,s*o.len*.7),hh=Math.max(8,s*(o.hgt||o.len)*.9),cx=q.x,cy2=q.y-hh*.6,c=5;g.strokeStyle=a.young?'#7fd0ff':'#ff5a1f';g.lineWidth=1.5;g.beginPath();
+ if(S.aid&&AID()&&S.rig!=='scope'&&((bino&&BN().info==='all')||scoped)&&a.st!=='dead'&&s*o.len<40){const hw=Math.max(10,s*o.len*.7),hh=Math.max(8,s*(o.hgt||o.len)*.9),cx=q.x,cy2=q.y-hh*.6,c=5;g.strokeStyle=a.young?'#7fd0ff':'#ff5a1f';g.lineWidth=1.5;g.beginPath();
   for(const[sx,sy2] of[[-1,-1],[1,-1],[-1,1],[1,1]]){g.moveTo(cx+sx*hw,cy2+sy2*hh-sy2*c);g.lineTo(cx+sx*hw,cy2+sy2*hh);g.lineTo(cx+sx*hw-sx*c,cy2+sy2*hh)}g.stroke()}
- if((bino||scoped)&&s>2.5&&a.st!=='dead'&&!a.isDog&&AID()){g.fillStyle='#fff';g.font='600 12px "IBM Plex Sans Arabic"';g.textAlign='center';const r=Math.hypot(a.x-cam.x,a.z-cam.z);
+ if((bino||scoped)&&S.rig!=='scope'&&s>2.5&&a.st!=='dead'&&!a.isDog&&AID()){g.fillStyle='#fff';g.font='600 12px "IBM Plex Sans Arabic"';g.textAlign='center';const r=Math.hypot(a.x-cam.x,a.z-cam.z);
   if(bino&&BN().info==='all')g.fillText(`${o.n}${a.young?' (صغير)':''} · ${Math.round(r)}م`,q.x,q.y-s*(o.hgt||o.len)*1.5-6)}}
 function quad(a,o){const L=o.len,H0=o.hgt,legH=H0*.55,bR=H0*.22,run=a.v>3,sw=Math.sin(a.ph)*(run?.5:.25)*(a.v>0?1:0);
  g.lineCap='round';g.strokeStyle=o.col;g.lineWidth=H0*.07;
@@ -706,6 +717,7 @@ function drawScope(){const R=Math.min(W,H)*(S.rig==='scope'?.49:.44),x=W/2,y=H/2
  {const m=Math.hypot(eye.x,eye.y);if(m>.03&&WP.cls!=='shot'){const cx=x+eye.x*R*.9,cy2=y-eye.y*R*.9,rr=R*(1-.15*m);g.save();g.beginPath();g.arc(x,y,R,0,6.3);g.clip();
   const sg=g.createRadialGradient(cx,cy2,rr*.8,cx,cy2,rr);sg.addColorStop(0,'#0000');sg.addColorStop(1,'#000');g.fillStyle=sg;g.fillRect(x-R,y-R,2*R,2*R);g.restore()}}
  drawReticle(x,y,R)}
+ if(S.rig==='scope')return; // phone in a tube: a real scope shows the reticle only
  const t=rangeUnder();g.font='600 14px "IBM Plex Sans Arabic"';g.textAlign='center';g.fillStyle='#ffb08a';
  // landscape phones/desktop: the black margins beside the scope carry the data instead of covering the view
  const sw=(W-2*(rr.red?Math.min(W,H)*.5:R))/2,wide=sw>=150,PL=[],PR=[],RAW=[],out=(str,yy,right)=>{if(wide){(right?PR:PL).push(...str.split(/\s+·\s+/));RAW.push([str,yy,right])}else g.fillText(str,x,yy,W-16)};
@@ -760,7 +772,7 @@ function drawRedDot(x,y,R){const Rt=Math.min(W,H)*.47;g.fillStyle='#000a';g.begi
  g.strokeStyle='#1a1a1a';g.lineWidth=Rt*.06;g.beginPath();g.arc(x,y,Rt*1.03,0,6.3);g.stroke();g.fillStyle='#38d9ff0d';g.beginPath();g.arc(x,y,Rt,0,6.3);g.fill();
  const rd=Math.max(2.2,F*.0003);g.shadowColor='#ff2a10';g.shadowBlur=8;g.fillStyle='#ff2a10';g.beginPath();g.arc(x,y,rd,0,6.3);g.fill();g.shadowBlur=0;
  if(WP.cls==='shot'){g.strokeStyle='#ff2a1055';g.lineWidth=1.5;g.beginPath();g.arc(x,y,F*(WP.spr||.02),0,6.3);g.stroke()}}
-function sightInfo(y0){const t=rangeUnder(),x=W/2;g.font='600 14px "IBM Plex Sans Arabic"';g.textAlign='center';g.fillStyle='#ffb08a';g.shadowColor='#000';g.shadowBlur=4;
+function sightInfo(y0){if(S.rig==='scope')return;const t=rangeUnder(),x=W/2;g.font='600 14px "IBM Plex Sans Arabic"';g.textAlign='center';g.fillStyle='#ffb08a';g.shadowColor='#000';g.shadowBlur=4;
  const parts=[RTo().n];if(t&&WP.cls!=='shot'){parts.push(`${Math.round(t.d)}م`);const dm=drop(WP,t.d)*Math.cos(t.ang)+SH(WP)-t.d*compAng(WP);if(AID()&&Math.abs(dm)>.03)parts.push(`${dm>0?'ارفع الشعيرة':'أنزل الشعيرة'} ${Math.abs(dm*100|0)}سم`)}
  g.fillText(parts.join('  ·  '),x,y0);g.shadowBlur=0;
  if(S.diff==='beg'&&t&&WP.cls!=='shot'){const P=impactAt(WP,VY,VP,t.d),q=proj(P.x,P.y,P.z);if(q){g.strokeStyle='#38d9ff';g.lineWidth=2;g.beginPath();g.arc(q.x,q.y,6,0,6.3);g.stroke()}}}
@@ -1095,7 +1107,7 @@ const RANKS=[[0,'رامٍ مبتدئ'],[6,'رامٍ'],[15,'رامٍ ماهر'],[
 const rankOf=st=>RANKS.filter(r=>st>=r[0]).pop()[1];
 // Stage one: paper targets only, starting at 10 m and stepping out to the weapon's distance limit (600 m for the rifles).
 // Pass marks are calibrated with tools/robot-shooter.js: a skilled shooter with small human errors always earns three stars.
-function ladder(w){const Z=w.zero,D=w.cls==='air'?[10,15,20,25,30,40,50,60]:w.id==='lever'?[10,25,50,75,100,150,200]:w.id==='lever_s'?[10,25,50,100,150,200,250,300]:[10,25,50,100,200,300,400,500,600],n=D.length;
+function ladder(w){const Z=w.zero,D=w.cls==='air'?[10,15,20,25,30,40,50,60,75,100]:w.id==='lever'?[10,25,50,75,100,150,200]:w.id==='lever_s'?[10,25,50,100,150,200,250,300]:[10,25,50,100,200,300,400,500,600,700,800,900,1000,1200,1500].filter(d=>d<=({bolt:1000,mag:1200,lapua:1500,svd:1000}[w.id]||600)),n=D.length;
  return D.map((d,i)=>{const f=i/(n-1);return{t:`شاخص ${d}م`,tg:[{k:'paper',d}],n:5,m:'score',st:w.sight==='iron'?[15,21,27]:[18,24,30],wind:d<=Z?0:d<=w.maxR*.6?1:2,
   tipF(){const h=SH(w),low=(drop(w,d,1)+h-d*(drop(w,Z,1)+h)/Z)*100,sg=w.sight==='iron'?'الشعيرة':w.sight==='bead'?'الخرزة':'المنظار',lc=Math.abs(low).toFixed(1);
    if(d<Z)return `الشاخص على ${d}م، أقرب من مسافة التصفير (${Z}م). السبطانة تحت ${sg} بـ ${(h*100).toFixed(1)} سم، فالرصاصة هنا ما زالت تصعد نحو خط التصويب وتصيب ${low>.5?`تحت نقطة التصويب بنحو ${lc} سم: صوّب أعلى من المركز بقدرها`:low<-.5?`فوق نقطة التصويب بنحو ${lc} سم: صوّب أسفل المركز بقدرها`:'قريبًا جدًا من نقطة التصويب'}. احبس نفسك واضغط الزناد برفق.`;
@@ -1322,7 +1334,7 @@ async function runDemo(L){if(!coachOn()){coachBrief(L);return}
   const s0=LS.score,h0=hits;await demoFire();await sleepD(t.paper?1700:2200);D.mark=0;D.track=null;if(!live())return;
   const ring=LS.score-s0;demoSay(hits>h0?(t.paper?`أصبت الحلقة ${ring}. `:'إصابة! ')+'الآن دورك: افعل مثلي خطوة خطوة.':'أخطأت هذه المرة — الطريقة هي المهمة. الآن دورك.');await sleepD(2600)}
  }finally{if(demo===D)demoEnd(L)}}
-function coachBrief(L){const items=[],d=L.tg&&L.tg[0]&&L.tg[0].d,Z=WP.zero;let head=L.t;
+function coachBrief(L){if(S.rig==='scope'){$('#brief').style.display='none';return}const items=[],d=L.tg&&L.tg[0]&&L.tg[0].d,Z=WP.zero;let head=L.t;
  if(L.tipF&&d){const tr=TRACKS[L.w][L.tier],pv=L.ix>0?tr[L.ix-1].tg[0].d:0,h=SH(WP),low=(drop(WP,d)+h-d*compAng(WP))*100,cm=Math.abs(low).toFixed(1),sc=SG()==='scope';
   head=`شاخص على ${d} متر`;
   items.push(`<strong>المسافة:</strong> ${d}م${pv?` — أبعد بـ ${d-pv}م من الشاخص السابق`:' — أول شاخص، ابدأ بهدوء'}. التصفير على ${Z}م.`);
@@ -1376,7 +1388,7 @@ function coachShot(o,hit,a,L,zone){if(!coachOn()||demo)return;const c=shotCtx||{
  say((hit?'إصابة، لكن خارج المركز. ':'')+why.slice(0,2).join('. '),1)}
 
 /* ---------- MENU VIEWS: home tiles first, settings behind a button ---------- */
-function view(v){for(const e of document.querySelectorAll('#menu .view'))e.hidden=e.id!==v;$('#menu').scrollTop=0;updSum()}
+function view(v){for(const e of document.querySelectorAll('#menu .view'))e.hidden=e.id!==v;$('#goRow').style.display=$('#envNote').style.display=$('#mX').style.display=v==='vFirst'?'none':'';$('#menu').scrollTop=0;updSum()}
 function updSum(){const w=WEAPONS.find(x=>x.id===S.w);$('#sumL').textContent=`${MAPS[S.map==='range'?(S.lastMap||'desert'):S.map].n} · ${w?w.n:''} · ${DF().n} · ${RIGS[S.rig]?RIGS[S.rig].n:''}`;
  const pr=acad();let t=0;for(const k in pr)t+=pr[k].s||0;$('#acSum2').textContent=`${t} نجمة من ${WV().reduce((a,w)=>a+trackStars(w.id),0)} · مسار لكل سلاح، دروس وشهادات`}
 document.querySelectorAll('#menu .back').forEach(b=>b.onclick=()=>view(b.dataset.v));
@@ -1389,7 +1401,10 @@ $('#menu').addEventListener('click',()=>setTimeout(updSum,0));
 updSum();
 
 /* ---------- MENU / LOOP ---------- */
-function openMenu(){$('#brief').style.display='none';if(demo){demo.stop=1;demo=null;document.body.classList.remove('demo');$('#demoBar').style.display='none';holding=false}turOpen=false;$('#tur').style.display='none';document.body.classList.remove('turon');$('#bDial').classList.remove('on');if(running)endHunt();running=false;if(document.exitPointerLock)try{document.exitPointerLock()}catch(e){}$('#menu').style.display='grid';renderLic();renderCh();renderLessons();view('vHome')}
+// the click of the very touch that opened the menu must not land on what appeared under the finger
+let menuAt=-1e9,downAt=0;addEventListener('pointerdown',()=>{downAt=performance.now()},true);
+$('#menu').addEventListener('click',e=>{if(e.isTrusted&&downAt<=menuAt&&performance.now()-menuAt<800){e.preventDefault();e.stopPropagation()}},true);
+function openMenu(){menuAt=performance.now();$('#brief').style.display='none';if(demo){demo.stop=1;demo=null;document.body.classList.remove('demo');$('#demoBar').style.display='none';holding=false}turOpen=false;$('#tur').style.display='none';document.body.classList.remove('turon');$('#bDial').classList.remove('on');if(running)endHunt();running=false;if(document.exitPointerLock)try{document.exitPointerLock()}catch(e){}$('#menu').style.display='grid';renderLic();renderCh();renderLessons();view('vHome')}
 let started=false,autoBoot=false;
 $('#go').onclick=async()=>{
  $('#brief').style.display='none';holdUntil=0;if(demo){demo.stop=1;demo=null;document.body.classList.remove('demo');$('#demoBar').style.display='none'}
@@ -1405,11 +1420,12 @@ $('#go').onclick=async()=>{
  if(S.rig==='ar')await startAR();
  if(S.trig.includes('mic'))startMic();if(S.trig.includes('jolt'))startJolt();
  document.body.dataset.rig=S.rig;$('#cl').style.opacity=S.rig==='scope'?.35:1;$('#stick').style.display=S.rig==='hand'||S.rig==='gyro'?'':'none';
+ if(S.rig!=='hand'&&navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{});
  if(S.rig!=='hand'){try{await document.documentElement.requestFullscreen();await screen.orientation.lock('landscape')}catch(e){}}
  if(!same)joinParty();
  if(curLesson)toast(`درس: ${curLesson.t}`,coachOn()?`${TIERS[curLesson.tier].n} · ${WP.n} · ${curLesson.n} طلقات`:curLesson.tip);else if(M.range)toast(`ميدان التدريب · ${WP.n}`,WP.cls==='shot'?'الأطباق تنطلق تلقائيًا — أو اضغط «اسحب!»':(SG()==='iron'?'فريضة وشعيرة: ضع الشعيرة في وسط الفريضة، وارفعها فوق الهدف كلما بعُد':'الأعلام البرتقالية تبيّن الريح. صوّب على الصفائح والمجسّمات، واطلب النقرات من «البرج»'));
  else toast(`${MAPS[S.map].n} · ${WP.n}`,`رياح ${wind.spd.toFixed(1)} م/ث — اقترب عكس الريح حتى لا تشمّك الطرائد`);
- if(coachOn()&&curLesson){if(S.demo!==false){const L=curLesson;setTimeout(()=>{if(running&&curLesson===L&&!demo)runDemo(L)},600)}else coachBrief(curLesson)}else if(coachOn()){say('أهلًا بك في الميدان. أنا سالم مدرّبك: أوجّهك قبل كل طلقة، وأشرح لك بعدها أين ذهبت ولماذا',1);holdUntil=performance.now()+6500}hud()};
+ if(coachOn()&&curLesson){if(S.demo!==false&&S.rig!=='scope'){const L=curLesson;setTimeout(()=>{if(running&&curLesson===L&&!demo)runDemo(L)},600)}else coachBrief(curLesson)}else if(coachOn()){say('أهلًا بك في الميدان. أنا سالم مدرّبك: أوجّهك قبل كل طلقة، وأشرح لك بعدها أين ذهبت ولماذا',1);holdUntil=performance.now()+6500}hud()};
 $('#mX').onclick=()=>$('#go').click();
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#menu').style.display!=='none'&&$('#jr').style.display!=='block'&&started){e.stopImmediatePropagation();$('#go').click()}},true);
 $('#bJr').onclick=()=>{renderJr();renderLB();$('#jr').style.display='block'};$('#jrX').onclick=()=>$('#jr').style.display='none';
@@ -1424,9 +1440,16 @@ function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;
  if(M)render();else{g.fillStyle='#231a12';g.fillRect(0,0,W,H)}
  requestAnimationFrame(loop)}
 window.__zinad={holdAng:r=>holdAng(r),rt:()=>RT(),bk:()=>BKk(WP),probe(a,y,p){return hitTest(a,y,p,WP,1)},sync(){VY=cam.yaw+sway.x;VP=cam.pitch+sway.y+kick},aimExact(y,p){cam.yaw=y-sway.x;cam.pitch=p-sway.y-kick;VY=y;VP=p},get sensor(){return sensor},cam,setWind(s){wind.spd=s},get ani(){return ani},get score(){return score},get eye(){return eye},set eye(v){eye=v},get scoped(){return scoped},get WP(){return WP},S,solveAim,demoPoint,leadPoint,get killcam(){return killcam},get kick(){return kick},get lessonDone(){return lessonDone},startLesson,TRACKS,get curLesson(){return curLesson},get ammo(){return ammo},get reloading(){return reloading},set holding(v){holding=v},get demo(){return demo},get LS(){return LS},get hits(){return hits},get shots(){return shots}};
+$('#appVer').textContent=(document.querySelector('meta[name=app-version]')||{}).content||'';
 gen();requestAnimationFrame(loop);
+// First visit: the player picks how to play before anything starts.
+function firstLesson(){const id=WV().some(w=>w.id===S.w)?S.w:'bolt',pr=acad();return TRACKS[id].flat().find(L=>lessonOpen(L,pr)&&!((pr[L.id]||{}).s))||TRACKS[id][0][0]}
+function firstRun(){opts($('#fRig'),RIGS,'rig',o=>o.d);opts($('#fDiff'),DIFF,'diff',o=>o.d);opts($('#fW'),Object.fromEntries(WV().map(w=>[w.id,w])),'w',o=>o.d);$('#fDemo').checked=S.demo!==false;$('#fAuto').checked=S.autoStart!==false;view('vFirst')}
+const firstDone=()=>{S.onb=1;S.demo=$('#fDemo').checked;S.autoStart=S.autoNext=$('#fAuto').checked;$('#oDemo').checked=S.demo;$('#oAuto').checked=S.autoStart;store.set('set',S);
+ opts($('#diffSel'),DIFF,'diff',o=>o.d);opts($('#rigSel'),RIGS,'rig',o=>o.d);opts($('#wSel'),Object.fromEntries(WV().map(w=>[w.id,w])),'w',o=>o.d);if(typeof shUI==='function')shUI()};
+$('#fGo').onclick=()=>{firstDone();startLesson(firstLesson())};$('#fMenu').onclick=()=>{firstDone();view('vHome')};
 // Open straight onto the range, on the next paper target of the chosen weapon's first stage.
-if(S.autoStart!==false){const id=WV().some(w=>w.id===S.w)?S.w:'bolt',pr=acad(),L=TRACKS[id].flat().find(L=>lessonOpen(L,pr)&&!((pr[L.id]||{}).s))||TRACKS[id][0][0];autoBoot=true;setTimeout(()=>startLesson(L),60)}
+if(!S.onb)firstRun();else if(S.autoStart!==false){const L=firstLesson();autoBoot=true;setTimeout(()=>startLesson(L),60)}
 }
 </script>
 </body>
