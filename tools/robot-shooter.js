@@ -11,7 +11,7 @@ const gauss=()=>ERR*_g();const _g=()=>{let u=0,v=0;while(!u)u=Math.random();whil
 await Promise.all(WEAP.map(async w=>{const ctx=await b.newContext({...devices['Pixel 7 landscape']});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message.slice(0,160)));
  await p.goto('file://'+require('path').resolve(__dirname,'../game.html'));
  await p.evaluate(([w,DIFF,process_scope,recM,brake])=>{const pr={};for(let t=0;t<3;t++)for(let i=0;i<20;i++)pr[`${w}-${t}-${i}`]={s:0,xp:0};for(let t=0;t<2;t++)for(let i=0;i<20;i++)pr[`${w}-${t}-${i}`]={s:1,xp:1};localStorage.setItem('zinad.acad',JSON.stringify(pr));
-  localStorage.setItem('zinad.set',JSON.stringify({onb:1,autoStart:false,autoNext:false,demo:false,rig:'hand',voice:false,diff:DIFF,cam:false,mount:w==='lever_s',w,scope:process_scope?{[w]:process_scope}:undefined,recM,brk:brake?{[w]:brake}:undefined}))},[w,DIFF,process.env.SCOPE||'',!!process.env.RECM,(process.env.BRAKE||'').split(',').map(x=>x.split(':')).filter(x=>x[0]===w).map(x=>x[1])[0]||'']);
+  localStorage.setItem('zinad.set',JSON.stringify({onb:1,scopeAsk:false,autoStart:false,autoNext:false,demo:false,rig:'hand',voice:false,diff:DIFF,cam:false,mount:w==='lever_s',w,scope:process_scope?{[w]:process_scope}:undefined,recM,brk:brake?{[w]:brake}:undefined}))},[w,DIFF,process.env.SCOPE||'',!!process.env.RECM,(process.env.BRAKE||'').split(',').map(x=>x.split(':')).filter(x=>x[0]===w).map(x=>x[1])[0]||'']);
  await p.reload();await p.waitForTimeout(600);
  const ids=await p.evaluate(w=>window.__zinad.TRACKS[w].flat().map(L=>L.id+'|'+L.t+'|'+L.n+'|'+L.m+'|'+L.st.join('/')),w);const out=[];
  for(const row of ids){const [id,t,n,m,st]=row.split('|');if(ONLY&&!ONLY.split(',').includes(id))continue;
