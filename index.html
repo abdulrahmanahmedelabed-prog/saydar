@@ -40,6 +40,11 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:start;
 td.n{white-space:nowrap}
 .tag{display:inline-block;padding:1px 9px;border-radius:99px;background:light-dark(#f3e2bd,#3a2d17);color:var(--or);font-size:13px;font-weight:600;white-space:nowrap}
 .rig{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px}
+.cb{display:grid;gap:16px;margin:14px 0}.cb figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}.cb svg{width:100%;height:auto;display:block}
+.dark .cb figure{background:#1d1812;border-color:#3a3024}.cb text{font-family:"Noto Kufi Arabic",sans-serif;text-anchor:middle;fill:#f3ead9}.cb .k{font-size:17px}.cb .s{font-size:15px;fill:#b9ab92}.cb .sv{overflow-x:auto;margin:0 -6px 8px}.cb .hint{display:none;font-size:13px;color:#b9ab92;margin:0 0 6px}@media(max-width:600px){.cb .hint{display:block}.cb .sv svg{width:640px;max-width:none}}
+.cb .f2{fill:#3a3530}.cb .f3{fill:#0c0b0a}.cb .lens{fill:#9ec7d6;opacity:.85}.cb .ph{fill:#111;stroke:#e0664f;stroke-width:2}.cb .scr{fill:#20302a}.cb .ray{stroke:#e3b45c;stroke-dasharray:5 6;fill:none;opacity:.7}.cb .eye{fill:#f3ead9}
+.cb .dim path{stroke:#e0664f;stroke-width:1.6;fill:none}.cb .tube{fill:none;stroke:#e3b45c;stroke-width:3}.cb .sc{fill:#c9bd8f}.cb .ret{stroke:#111;stroke-width:1.5}.cb .hole{fill:#e0664f}
+.cb .cut rect,.cb .cut path,.cb .cutr{fill:#4a3a26;stroke:#f3ead9;stroke-width:1.6}.cb .fold path{stroke:#e0664f;stroke-dasharray:7 6;stroke-width:1.6}
 .rig figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
 .rig svg{width:100%;height:auto;display:block}.dark .rig figure,.dark .note{background:#1d1812;border-color:#3a3024}
 ol{padding-inline-start:22px}ol li{margin:6px 0}
@@ -215,9 +220,61 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:
     <g fill="#efe4cf" font-family="Noto Kufi Arabic" font-size="13" text-anchor="middle"><text x="60" y="190">عدسة مكبرة</text><text x="220" y="190">أنبوب أسود يحجب الضوء</text><text x="405" y="40">الجوال في الطرف</text></g>
    </svg>
    <figcaption><h3>داخل منظار</h3>
-   <ol><li>أنبوب بطول البعد البؤري لعدسة مكبرة (نحو 10 سم لعدسة +10)، والجوال في طرفه.</li><li>اختر «جوال داخل منظار»: تمتلئ الشاشة بدائرة المنظار وحدها كمنظار حقيقي، بلا كتابة ولا أزرار ولا عرض للمدرّب، ويبقى زر ☰ باهتًا في الزاوية. تُطلق بلمس الشاشة أو بزر بلوتوث، وتبقى الشاشة مضاءة.</li><li>الإطلاق بزر بلوتوث، أو بنقرة زناد ميكانيكي يلتقطها الميكروفون، أو بهزّة الارتداد.</li></ol></figcaption>
+   <ol><li>أنبوب طوله مثل طول الشاشة × 1.2 (نحو 17–19 سم)، وعدسة +5 إلى +6 في طرف العين، والجوال في طرفه الآخر. <a href="#cardboard">المقاسات بالرسم</a>.</li><li>اختر «جوال داخل منظار»: تمتلئ الشاشة بدائرة المنظار وحدها كمنظار حقيقي، بلا كتابة ولا أزرار ولا عرض للمدرّب، ويبقى زر ☰ باهتًا في الزاوية. تُطلق بلمس الشاشة أو بزر بلوتوث، وتبقى الشاشة مضاءة.</li><li>الإطلاق بزر بلوتوث، أو بنقرة زناد ميكانيكي يلتقطها الميكروفون، أو بهزّة الارتداد.</li></ol></figcaption>
   </figure>
  </div>
+ <h3 style="margin-top:30px" id="cardboard">اصنع منظارك من الكرتون</h3>
+ <p class="mut">أنبوب كرتون، وعدسة مكبّرة في طرف العين، والجوال أفقيًا في الطرف الآخر. إذا كانت المسافة بين العدسة والشاشة مثل طول الشاشة × 1.2، تكون الزاوية التي تراها مثل زاوية اللعبة تمامًا، فيبدو التكبير حقيقيًا.</p>
+ <div class="cb">
+  <figure>
+   <p class="hint">← اسحب الرسم جانبًا</p><div class="sv"><svg viewBox="0 0 760 330" role="img" aria-label="منظر جانبي للأنبوب مع المقاسات: كأس العين ثم العدسة ثم الأنبوب ثم الجوال">
+    <rect class="f2" x="96" y="105" width="510" height="110" rx="6"/><rect class="f3" x="104" y="113" width="494" height="94"/>
+    <rect class="f2" x="44" y="112" width="44" height="96" rx="10"/><text class="s" x="66" y="245">كأس العين</text>
+    <ellipse class="lens" cx="96" cy="160" rx="10" ry="46"/>
+    <rect class="ph" x="606" y="96" width="22" height="128" rx="5"/><rect class="scr" x="604" y="104" width="4" height="112"/>
+    <path class="ray" d="M96 160L604 112M96 160L604 208"/><circle class="eye" cx="30" cy="160" r="9"/>
+    <g class="dim"><path d="M96 70V96M606 70V96M100 80H602"/><path d="M104 75l-6 5 6 5M598 75l6 5-6 5"/></g>
+    <text class="k" x="351" y="62">طول الشاشة × 1.2 (نحو 17–19 سم)</text>
+    <g class="dim"><path d="M650 113H676M650 207H676M666 117V203"/><path d="M661 121l5-6 5 6M661 199l5 6 5-6"/></g>
+    <text class="k" x="712" y="165">7 سم</text>
+    <g class="dim"><path d="M44 280V258M88 280V258M48 270H84"/></g><text class="s" x="66" y="300">1–2 سم</text>
+    <text class="k" x="230" y="322">عدسة +5 إلى +6 ديوبتر، قطرها 4 سم أو أكثر</text>
+    <text class="s" x="351" y="250">الداخل أسود مطفأ</text>
+    <text class="k" x="617" y="260">الجوال أفقيًا</text><text class="s" x="617" y="280">الشاشة إلى الداخل</text>
+   </svg></div>
+   <figcaption><h3>منظر جانبي</h3><p class="mut">العين على العدسة، والعدسة على بُعد طول الشاشة × 1.2 من الشاشة. حرّك الجوال قليلًا حتى تصير الشبكة حادّة وعينك مرتاحة، ثم ثبّته.</p></figcaption>
+  </figure>
+  <figure>
+   <p class="hint">← اسحب الرسم جانبًا</p><div class="sv"><svg viewBox="0 0 760 330" role="img" aria-label="لوح الطرف الذي يحمل الجوال، والأنبوب في وسطه، وفتحات الأزرار والميكروفون">
+    <rect class="f2" x="110" y="70" width="540" height="200" rx="14"/>
+    <rect class="ph" x="140" y="96" width="480" height="148" rx="18"/><rect class="scr" x="152" y="106" width="456" height="128" rx="10"/>
+    <rect class="tube" x="316" y="106" width="128" height="128"/><circle class="sc" cx="380" cy="170" r="60"/><path class="ret" d="M320 170H440M380 110V230"/>
+    <rect class="hole" x="250" y="66" width="70" height="12" rx="4"/><text class="s" x="230" y="58">فتحة أزرار الصوت</text>
+    <rect class="hole" x="620" y="155" width="14" height="30" rx="4"/><text class="s" x="690" y="175">الميكروفون</text>
+    <g class="dim"><path d="M140 290H620M140 282V298M620 282V298"/></g><text class="k" x="380" y="318">لوح أعرض من الجوال بقليل: نحو 17 × 9 سم</text>
+    <text class="s" x="380" y="24">الأنبوب 7 × 7 سم في وسط الشاشة تمامًا</text>
+   </svg></div>
+   <figcaption><h3>طرف الجوال</h3><p class="mut">يُدخَل الجوال في جيب من لوحين وشريط حول الحافة. يقع مركز الشاشة على محور الأنبوب، فتملأ دائرة المنظار فتحته. لا تغطِّ أزرار الصوت إن كنت تطلق بها، ولا الميكروفون إن كنت تطلق بـ«نقرة الزناد».</p></figcaption>
+  </figure>
+  <figure>
+   <p class="hint">← اسحب الرسم جانبًا</p><div class="sv"><svg viewBox="0 0 760 330" role="img" aria-label="مخطط القص: أربعة ألواح 7 سم بطول الأنبوب ولسان لصق، ولوح العدسة بفتحة دائرية">
+    <g class="cut"><rect x="60" y="40" width="112" height="250"/><rect x="172" y="40" width="112" height="250"/><rect x="284" y="40" width="112" height="250"/><rect x="396" y="40" width="112" height="250"/><path d="M508 40L526 52V278L508 290"/></g>
+    <g class="fold"><path d="M172 40V290M284 40V290M396 40V290M508 40V290"/></g>
+    <text class="k" x="116" y="170">7</text><text class="k" x="228" y="170">7</text><text class="k" x="340" y="170">7</text><text class="k" x="452" y="170">7</text><text class="s" x="517" y="312">لسان 1</text>
+    <g class="dim"><path d="M40 40V290M32 40H48M32 290H48"/></g><text class="s" x="22" y="170" transform="rotate(-90 22 170)">طول الأنبوب</text>
+    <text class="s" x="284" y="312">اثنِ على الخطوط المتقطعة ثم الصق اللسان</text>
+    <rect class="cutr" x="590" y="80" width="130" height="130"/><circle class="cutr" cx="655" cy="145" r="30"/><text class="k" x="655" y="236">لوح العدسة 9 × 9</text><text class="s" x="655" y="258">فتحة أصغر من العدسة بقليل</text>
+   </svg></div>
+   <figcaption><h3>مخطط القص (بالسنتيمتر)</h3><p class="mut">ورقة واحدة من كرتون علبة: 29 سم عرضًا × طول الأنبوب. الصق العدسة على لوحها، والصق اللوح على طرف العين، ثم كأس العين من شريط كرتون ملفوف أو إسفنج.</p></figcaption>
+  </figure>
+ </div>
+ <div class="scroll"><table><thead><tr><th>الجوال</th><th>طول الشاشة</th><th>طول الأنبوب</th><th>العدسة</th></tr></thead><tbody>
+  <tr><td>5.8″</td><td class="n">13.4 سم</td><td class="n">16 سم</td><td>+6 ديوبتر</td></tr>
+  <tr><td>6.1″</td><td class="n">14 سم</td><td class="n">17 سم</td><td>+6 ديوبتر</td></tr>
+  <tr><td>6.5″</td><td class="n">15 سم</td><td class="n">18 سم</td><td>+5.5 ديوبتر</td></tr>
+  <tr><td>6.7″</td><td class="n">15.5 سم</td><td class="n">18.5 سم</td><td>+5.5 ديوبتر</td></tr>
+ </tbody></table></div>
+ <p class="note">قِس الجانب الطويل لشاشتك بالمسطرة واضربه في 1.2. إن لم تجد العدسة المناسبة فضع الشاشة على البعد البؤري لعدستك: ترى صورة حادّة، لكن التكبير يختلف قليلًا عن الحقيقي. ثم اختر في اللعبة «جوال داخل منظار».</p>
  <h3 style="margin-top:26px">خمسة مصادر للزناد</h3>
  <div class="scroll"><table class="stack"><thead><tr><th>المصدر</th><th>يعمل مع</th><th>ملاحظة</th></tr></thead><tbody>
   <tr><td>لمس الشاشة</td><td>كل الأجهزة</td><td>أي لمسة في وضعي الجيروسكوب والتركيب.</td></tr>
