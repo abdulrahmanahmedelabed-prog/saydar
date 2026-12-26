@@ -3,7 +3,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="1.2.2">
+<meta name="app-version" content="1.2.3">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>صَيْدَر — ساحة الصيد</title>
 <meta name="claude:search" content="لعبة محاكاة صيد ببنادق الصيد لطرائد حلال: غزلان ووعول وأيائل وأرانب وبط وحجل في صحراء وجبال وغابة ومستنقع. تصويب بمنظار مع سقوط الرصاصة والرياح وحبس النفس ونداء الطرائد ومنظار ثنائي وسجل صيد. تعمل بالفأرة أو اللمس أو الجيروسكوب مع وضع تركيب الجوال على منظار أو بندقية محاكاة ووضع كاميرا للواقع المعزز. Hunting simulator, sniper scope game.">
@@ -604,7 +604,8 @@ let curFov=baseFov;
 // Angle the display covers at the eye: phone ~15cm at 35cm, desktop monitor at 60cm, phone in a scope tube seen through a magnifier ~45deg
 function screenFov(){if(S.rig==='scope'){const L=+S.tubeL,sl=+S.scrL;return L>0&&sl>0?2*Math.atan(sl/2/L):45*D2R}const coarse=matchMedia('(pointer:coarse)').matches,sl=+S.scrL,cm=sl>0&&coarse?sl*W/Math.max(innerWidth,innerHeight):W*(coarse?.017:.026),eye=coarse?35:60;return 2*Math.atan(cm/2/eye)}
 function render(){
- const ar=S.rig==='ar',ref=S.real!==false?screenFov():baseFov,fov=scoped?ref/zoom:bino?ref/bz:baseFov;curFov=fov;setView(fov);
+ const ar=S.rig==='ar',ref=S.real!==false?screenFov():baseFov,fov=scoped?2*Math.atan(Math.tan(ref/2)/zoom):bino?2*Math.atan(Math.tan(ref/2)/bz):baseFov;curFov=fov;setView(fov);// a ×M lens scales the tangent of the angle, not the angle
+
  g.clearRect(0,0,W,H);
  const hy=H/2+F*Math.tan(VP),T=TOD[S.tod];
  if(!ar){
@@ -1467,7 +1468,7 @@ function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;
  if(running){kick*=Math.pow(.002,dt);pollPad();if(killcam){killcam.t+=dt;if(killcam.t>1.8)killcam=null}else update(dt);if(Math.random()<.1)hud()}
  if(M)render();else{g.fillStyle='#231a12';g.fillRect(0,0,W,H)}
  requestAnimationFrame(loop)}
-window.__zinad={holdAng:r=>holdAng(r),rt:()=>RT(),bk:()=>BKk(WP),probe(a,y,p){return hitTest(a,y,p,WP,1)},sync(){VY=cam.yaw+sway.x;VP=cam.pitch+sway.y+kick},aimExact(y,p){cam.yaw=y-sway.x;cam.pitch=p-sway.y-kick;VY=y;VP=p},get sensor(){return sensor},cam,setWind(s){wind.spd=s},get ani(){return ani},get score(){return score},get eye(){return eye},set eye(v){eye=v},get scoped(){return scoped},get WP(){return WP},S,solveAim,demoPoint,leadPoint,get killcam(){return killcam},get kick(){return kick},get lessonDone(){return lessonDone},startLesson,TRACKS,get curLesson(){return curLesson},get ammo(){return ammo},get reloading(){return reloading},set holding(v){holding=v},get demo(){return demo},get LS(){return LS},get hits(){return hits},get shots(){return shots}};
+window.__zinad={get F(){return F},get W(){return W},get curFov(){return curFov},proj:(x,y,z)=>proj(x,y,z),holdAng:r=>holdAng(r),rt:()=>RT(),bk:()=>BKk(WP),probe(a,y,p){return hitTest(a,y,p,WP,1)},sync(){VY=cam.yaw+sway.x;VP=cam.pitch+sway.y+kick},aimExact(y,p){cam.yaw=y-sway.x;cam.pitch=p-sway.y-kick;VY=y;VP=p},get sensor(){return sensor},cam,setWind(s){wind.spd=s},get ani(){return ani},get score(){return score},get eye(){return eye},set eye(v){eye=v},get scoped(){return scoped},get WP(){return WP},S,solveAim,demoPoint,leadPoint,get killcam(){return killcam},get kick(){return kick},get lessonDone(){return lessonDone},startLesson,TRACKS,get curLesson(){return curLesson},get ammo(){return ammo},get reloading(){return reloading},set holding(v){holding=v},get demo(){return demo},get LS(){return LS},get hits(){return hits},get shots(){return shots}};
 $('#appVer').textContent=(document.querySelector('meta[name=app-version]')||{}).content||'';
 gen();requestAnimationFrame(loop);
 // First visit: the player picks how to play before anything starts.
