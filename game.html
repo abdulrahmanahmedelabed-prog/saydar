@@ -3,7 +3,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="app-version" content="1.2.3">
+<meta name="app-version" content="1.2.4">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>صَيْدَر — ساحة الصيد</title>
 <meta name="claude:search" content="لعبة محاكاة صيد ببنادق الصيد لطرائد حلال: غزلان ووعول وأيائل وأرانب وبط وحجل في صحراء وجبال وغابة ومستنقع. تصويب بمنظار مع سقوط الرصاصة والرياح وحبس النفس ونداء الطرائد ومنظار ثنائي وسجل صيد. تعمل بالفأرة أو اللمس أو الجيروسكوب مع وضع تركيب الجوال على منظار أو بندقية محاكاة ووضع كاميرا للواقع المعزز. Hunting simulator, sniper scope game.">
@@ -157,7 +157,7 @@ input[type=text],select{min-height:44px;font:16px "IBM Plex Sans Arabic",sans-se
   <h2>السلاح</h2><div class="row" id="wSel"></div>
   <h2>وضع التشغيل والتركيب</h2><div class="row" id="rigSel"></div>
   <div id="tubeBox"><h2>منظار الكرتون (وضع «جوال داخل منظار»)</h2>
-   <label class="sw">طول الأنبوب: من العدسة إلى الشاشة <input type="number" id="oTubeL" min="5" max="60" step="0.5" inputmode="decimal" placeholder="—"> سم</label>
+   <label class="sw">طول الأنبوب: من العدسة إلى الشاشة (بلا عدسة: من العين إلى الشاشة) <input type="number" id="oTubeL" min="5" max="60" step="0.5" inputmode="decimal" placeholder="—"> سم</label>
    <label class="sw">طول الشاشة: الجانب الطويل (يضبط «التكبير الحقيقي» باليد أيضًا) <input type="number" id="oScrL" min="8" max="35" step="0.1" inputmode="decimal" placeholder="—"> سم</label>
    <p class="note" id="tubeN" style="margin:0"></p>
    <div class="sw">توسيط الدائرة <span class="row" dir="ltr" style="gap:6px"><button data-tm="-1,0">←</button><button data-tm="0,-1">↑</button><button data-tm="0,1">↓</button><button data-tm="1,0">→</button><button data-tm="0,0">وسط</button></span> <b id="tubeO"></b></div>
@@ -178,6 +178,7 @@ input[type=text],select{min-height:44px;font:16px "IBM Plex Sans Arabic",sans-se
   <div class="row">
     <label class="sw"><input type="checkbox" id="oBism" checked> تذكير التسمية عند الإطلاق</label>
     <label class="sw"><input type="checkbox" id="oCam" checked> لقطة الرصاصة البطيئة</label>
+    <label class="sw"><input type="checkbox" id="oTapAll"> مع «حركة الجوال»: أي لمسة على الشاشة تطلق (بدونه يطلق زر «زناد» وحده، فلا تطلق قبضتك دون قصد)</label>
     <label class="sw"><input type="checkbox" id="oReal" checked> تكبير حقيقي للمنظار (مقياس 1:1 للعين)</label>
     <label class="sw"><input type="checkbox" id="oAuto" checked> افتح مباشرة على شاخص الميدان، وانتقل إلى المسافة التالية بعد النجاح</label>
     <label class="sw"><span id="shL">ارتفاع المنظار عن السبطانة</span> <input type="range" id="oSh" min="1" max="10" step="0.5"> <b id="shV"></b></label>
@@ -354,7 +355,7 @@ $('#oScope').onchange=()=>{S.scope=S.scope||{};S.scope[S.w]=$('#oScope').value;s
 $('#oRecM').checked=!!S.recM;$('#oRecM').onchange=()=>{S.recM=$('#oRecM').checked;store.set('set',S)};
 $('#oSway').checked=S.sway!==false;$('#oSway').onchange=()=>{S.sway=$('#oSway').checked;store.set('set',S)};
 const shUI=()=>{scUI();bkUI();const w=WEAPONS.find(x=>x.id===S.w)||WEAPONS[0],v=SH(w)*100;$('#shL').textContent=`ارتفاع ${w.sight==='iron'?'الشعيرة':w.sight==='bead'?'الخرزة':'المنظار'} عن السبطانة · ${w.n}`;$('#oSh').value=v;$('#shV').textContent=`${v.toFixed(1)} سم${(S.shw||{})[w.id]>0?'':' (افتراضي)'}`};
-$('#oSh').oninput=()=>{S.shw=S.shw||{};S.shw[S.w]=+$('#oSh').value;store.set('set',S);shUI()};$('#wSel').addEventListener('click',()=>setTimeout(shUI));setTimeout(shUI);$('#oMount').onchange=()=>{S.mount=$('#oMount').checked;if(!S.mount){if(S.w==='lever_s')S.w='lever';if(S.acw==='lever_s')S.acw='lever'}else S.acw='lever_s';store.set('set',S);refreshSel();renderLessons();updSum();toast(S.mount?'رُكّب منظار على الرافعة':'أُزيل المنظار — فريضة وشعيرة',S.mount?'سلاح جديد «رافعة + منظار» بمسار تدريب مستقل في الأكاديمية':'')};$('#oCam').checked=S.cam;$('#oSnd').checked=S.snd;$('#oSens').value=S.sens;$('#oLat').value=S.lat;const latTxt=()=>{const v=+$('#oLat').value;$('#latV').textContent=`${Math.abs(v)}° ${v>=0?'شمالًا':'جنوبًا'}`};$('#oLat').oninput=latTxt;latTxt();
+$('#oSh').oninput=()=>{S.shw=S.shw||{};S.shw[S.w]=+$('#oSh').value;store.set('set',S);shUI()};$('#wSel').addEventListener('click',()=>setTimeout(shUI));setTimeout(shUI);$('#oMount').onchange=()=>{S.mount=$('#oMount').checked;if(!S.mount){if(S.w==='lever_s')S.w='lever';if(S.acw==='lever_s')S.acw='lever'}else S.acw='lever_s';store.set('set',S);refreshSel();renderLessons();updSum();toast(S.mount?'رُكّب منظار على الرافعة':'أُزيل المنظار — فريضة وشعيرة',S.mount?'سلاح جديد «رافعة + منظار» بمسار تدريب مستقل في الأكاديمية':'')};$('#oTapAll').checked=!!S.tapAll;$('#oCam').checked=S.cam;$('#oSnd').checked=S.snd;$('#oSens').value=S.sens;$('#oLat').value=S.lat;const latTxt=()=>{const v=+$('#oLat').value;$('#latV').textContent=`${Math.abs(v)}° ${v>=0?'شمالًا':'جنوبًا'}`};$('#oLat').oninput=latTxt;latTxt();
 
 /* ---------- STATE ---------- */
 const cv=$('#c'),g=cv.getContext('2d');let W=0,H=0,DPR=1;
@@ -847,7 +848,7 @@ function look(dx,dy){if(demo)return;if(gyroOn&&sensor!=='accel')return;if(sensor
 let drag=null;
 cv.addEventListener('pointerdown',e=>{ac();if(!running)return;
  if(e.pointerType==='mouse'){const back=turFree;turFree=false;if(document.pointerLockElement!==cv&&cv.requestPointerLock){try{cv.requestPointerLock()}catch(_){}}if(back)return;if(e.button===0)fire();if(e.button===2)toggleScope();return}
- if(S.trig.includes('tap')&&(S.rig==='scope'||S.rig==='rifle'||gyroOn)){fire();return}
+ if(S.trig.includes('tap')&&(S.rig==='scope'||S.rig==='rifle'||(gyroOn&&S.tapAll))){fire();return}
  drag={id:e.pointerId,x:e.clientX,y:e.clientY}});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('pointermove',e=>{if(document.pointerLockElement===cv){look(e.movementX,e.movementY);return}
@@ -1438,7 +1439,7 @@ let started=false,autoBoot=false;
 $('#go').onclick=async()=>{
  $('#brief').style.display='none';holdUntil=0;if(demo){demo.stop=1;demo=null;document.body.classList.remove('demo');$('#demoBar').style.display='none'}
  if(!lessonStarting)curLesson=null;lessonStarting=false;lessonDone=false;
- S.trig=[...document.querySelectorAll('#trigSel input:checked')].map(i=>i.value);S.bism=$('#oBism').checked;S.cam=$('#oCam').checked;S.real=$('#oReal').checked;S.aid=$('#oAid').checked;S.coach=$('#oCoach').checked;S.voice=$('#oVoice').checked;S.snd=$('#oSnd').checked;S.sens=+$('#oSens').value;S.lat=+$('#oLat').value;S.nick=($('#oNick').value||'').trim().slice(0,20)||'صياد';S.party=($('#oParty').value||'').trim().toLowerCase().replace(/[^a-z0-9_.-]/g,'').slice(0,20);S.month=+$('#oMonth').value;store.set('set',S);
+ S.trig=[...document.querySelectorAll('#trigSel input:checked')].map(i=>i.value);S.bism=$('#oBism').checked;S.cam=$('#oCam').checked;S.tapAll=$('#oTapAll').checked;S.real=$('#oReal').checked;S.aid=$('#oAid').checked;S.coach=$('#oCoach').checked;S.voice=$('#oVoice').checked;S.snd=$('#oSnd').checked;S.sens=+$('#oSens').value;S.lat=+$('#oLat').value;S.nick=($('#oNick').value||'').trim().slice(0,20)||'صياد';S.party=($('#oParty').value||'').trim().toLowerCase().replace(/[^a-z0-9_.-]/g,'').slice(0,20);S.month=+$('#oMonth').value;store.set('set',S);
  ac();const same=started&&M===MAPS[S.map]&&WP&&WP.id===S.w&&!S.forceNew;S.forceNew=false;if(!same)gen();else{WP=WEAPONS.find(w=>w.id===S.w);applyScope(WP)}
  started=true;$('#menu').style.display='none';running=true;scoped=false;bino=false;shoulder();$('#bScope').style.display='none';const sc=SG()==='scope';$('#bZin').style.display=$('#bZout').style.display=sc?'':'none';$('#bDial').style.display=sc?'':'none';
  $('#v').style.display='none';
